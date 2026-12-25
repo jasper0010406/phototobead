@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Photo to Bead — Free Photo to Fuse Bead Pattern Generator</title>
-  <meta name="description" content="Convert any photo into a fuse bead pattern with photo quality diagnostics, auto lighting balance, pre-smoothing, speckle filtering, approximate Perler/generic palette matching, and CSV/TXT shopping lists." />
+  <meta name="description" content="Convert any photo into a fuse bead pattern with dithering, 29x29 board guides, paint/erase touch-ups, photo diagnostics, approximate Perler/generic palettes, and CSV/TXT export." />
   <style>
     :root {
       --bg: #f8fafc;
@@ -28,7 +28,7 @@
       line-height: 1.5;
     }
     .container {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 24px 16px 64px;
     }
@@ -84,7 +84,7 @@
       background: #fff;
       font-size: 0.88rem;
     }
-    input[type="range"] { padding: 4px 0; width: 116px; }
+    input[type="range"] { padding: 4px 0; width: 112px; }
     button {
       padding: 9px 14px;
       border: none;
@@ -109,6 +109,15 @@
     button.pro-btn {
       background: #0f172a;
       color: #f8fafc;
+    }
+    button.active-tool {
+      outline: 2px solid #0f172a;
+      background: #1e40af;
+      color: #fff;
+    }
+    button.secondary.active-tool {
+      background: #0f172a;
+      color: #fff;
     }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .diag-bar {
@@ -145,17 +154,18 @@
     }
     .workspace {
       display: grid;
-      grid-template-columns: 1fr 345px;
+      grid-template-columns: 1fr 355px;
       gap: 20px;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 880px) {
       .workspace { grid-template-columns: 1fr; }
     }
     .canvas-wrap {
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
-      min-height: 360px;
+      min-height: 380px;
       background:
         linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
         linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
@@ -167,11 +177,21 @@
       border-radius: 10px;
       padding: 16px;
       overflow: auto;
+      gap: 10px;
     }
     canvas {
       max-width: 100%;
       height: auto;
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      touch-action: none;
+    }
+    .canvas-meta {
+      font-size: 0.82rem;
+      color: #334155;
+      background: rgba(255,255,255,0.92);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
     }
     .placeholder {
       color: var(--muted);
@@ -180,6 +200,20 @@
       background: rgba(255,255,255,0.92);
       padding: 12px 16px;
       border-radius: 8px;
+    }
+    .tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .brush-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #334155;
+      margin-top: 8px;
     }
     .export-bar {
       display: flex;
@@ -194,7 +228,7 @@
       margin-top: 6px;
     }
     .legend-list {
-      max-height: 430px;
+      max-height: 390px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -210,6 +244,11 @@
       padding: 7px 9px;
       border: 1px solid var(--border);
       border-radius: 8px;
+      cursor: pointer;
+    }
+    .legend-item.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
     }
     .legend-left {
       display: flex;
@@ -252,7 +291,7 @@
   <div class="container">
     <header>
       <h1>Photo to Bead</h1>
-      <p>Fuse Bead Pattern Generator — Photo Diagnostics, Approximate Palette Matching &amp; Export</p>
+      <p>Fuse Bead Pattern Generator — Dithering, 29×29 Board Guides, Touch-Up Tools &amp; Export</p>
     </header>
 
     <div class="notice">
@@ -281,6 +320,14 @@
             <option value="48" selected>48 × 48 (Balanced)</option>
             <option value="58">58 × 58 (2×2 Boards)</option>
             <option value="80">80 × 80 (Detailed)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="ditherMode">Dithering</label>
+          <select id="ditherMode">
+            <option value="none">None (Clean Blocks)</option>
+            <option value="floyd" selected>Floyd–Steinberg</option>
           </select>
         </div>
 
@@ -318,9 +365,9 @@
         </div>
 
         <div class="control-group">
-          <label for="showGrid">5. Grid</label>
+          <label for="showGrid">5. Grid &amp; Guides</label>
           <select id="showGrid">
-            <option value="yes" selected>Show Grid</option>
+            <option value="yes" selected>Grid + 29×29 Guides</option>
             <option value="no">Hide Grid</option>
           </select>
         </div>
@@ -342,11 +389,25 @@
       <div class="panel canvas-wrap">
         <p id="placeholder" class="placeholder">Upload a photo to inspect quality diagnostics, generate a pattern, and export your shopping list.</p>
         <canvas id="patternCanvas" style="display:none;"></canvas>
+        <div id="canvasMeta" class="canvas-meta" style="display:none;">Hover or use Paint/Erase to touch up beads.</div>
       </div>
 
       <aside class="panel">
-        <h3 style="margin:0 0 4px;">Shopping List (Approx.)</h3>
+        <h3 style="margin:0 0 4px;">Touch-Up &amp; Shopping List</h3>
         <div id="totalBeads" style="font-size:0.84rem;color:#64748b;">Total: 0 beads</div>
+
+        <div class="tool-row">
+          <button id="toolViewBtn" class="secondary active-tool" type="button" disabled>View</button>
+          <button id="toolPaintBtn" class="secondary" type="button" disabled>Paint</button>
+          <button id="toolEraseBtn" class="secondary" type="button" disabled>Erase</button>
+          <button id="undoBtn" class="secondary" type="button" disabled>Undo</button>
+        </div>
+
+        <div class="brush-preview">
+          <span>Active Brush:</span>
+          <span id="brushSwatch" class="swatch" style="background:rgb(248,248,248)"></span>
+          <strong id="brushLabel">P01 White</strong>
+        </div>
 
         <div class="export-bar">
           <button id="copyListBtn" class="secondary" disabled>Copy List</button>
@@ -360,7 +421,7 @@
         <div class="pro-box">
           <strong>Future Pro Pack (Placeholder)</strong>
           <p style="margin:6px 0 8px;color:#475569;">
-            Planned paid tier: multi-page printable PDF, batch SVG/DXF export, and custom swatch packs.
+            Planned paid tier: multi-page printable PDF per 29×29 board, batch SVG/DXF export, and custom swatch packs.
           </p>
           <button id="toggleProDemoBtn" class="pro-btn" type="button">Preview Unlocked Mode (Demo)</button>
         </div>
@@ -431,6 +492,7 @@
     const imageInput = document.getElementById("imageInput");
     const paletteModeSelect = document.getElementById("paletteMode");
     const gridSizeSelect = document.getElementById("gridSize");
+    const ditherModeSelect = document.getElementById("ditherMode");
     const preSmoothInput = document.getElementById("preSmooth");
     const brightnessInput = document.getElementById("brightness");
     const contrastInput = document.getElementById("contrast");
@@ -442,6 +504,14 @@
     const autoBalanceBtn = document.getElementById("autoBalanceBtn");
     const resetAdjustBtn = document.getElementById("resetAdjustBtn");
     const downloadPngBtn = document.getElementById("downloadPngBtn");
+
+    const toolViewBtn = document.getElementById("toolViewBtn");
+    const toolPaintBtn = document.getElementById("toolPaintBtn");
+    const toolEraseBtn = document.getElementById("toolEraseBtn");
+    const undoBtn = document.getElementById("undoBtn");
+    const brushSwatchEl = document.getElementById("brushSwatch");
+    const brushLabelEl = document.getElementById("brushLabel");
+
     const copyListBtn = document.getElementById("copyListBtn");
     const downloadCsvBtn = document.getElementById("downloadCsvBtn");
     const downloadTxtBtn = document.getElementById("downloadTxtBtn");
@@ -458,21 +528,29 @@
 
     const canvas = document.getElementById("patternCanvas");
     const ctx = canvas.getContext("2d");
+    const canvasMetaEl = document.getElementById("canvasMeta");
     const placeholder = document.getElementById("placeholder");
     const legendList = document.getElementById("legendList");
     const totalBeadsEl = document.getElementById("totalBeads");
     const statusText = document.getElementById("statusText");
 
     let loadedImage = null;
-    let currentRows = [];
     let currentDiag = null;
+    let currentSize = 48;
+    let currentCell = 12;
+    let gridSwatches = [];
+    let undoStack = [];
+    let currentRows = [];
+    let activeTool = "view"; // 'view' | 'paint' | 'erase'
+    let activeBrush = PALETTES.perler[0];
+    let isPointerDown = false;
+    let strokeSnapshotTaken = false;
     let proDemoUnlocked = false;
 
     function clampByte(v) {
       return Math.max(0, Math.min(255, Math.round(v)));
     }
 
-    // Light shadow lift + contrast curve to reduce crushed darks on photos
     function applyToneAdjust(r, g, b, brightness, contrast) {
       const luma = 0.299 * r + 0.587 * g + 0.114 * b;
       const shadowLift = luma < 75 ? (75 - luma) * 0.14 : 0;
@@ -497,18 +575,12 @@
               const nx = x + dx;
               if (nx < 0 || nx >= width) continue;
               const i = (ny * width + nx) * 4;
-              sr += data[i];
-              sg += data[i + 1];
-              sb += data[i + 2];
-              sa += data[i + 3];
+              sr += data[i]; sg += data[i + 1]; sb += data[i + 2]; sa += data[i + 3];
               n++;
             }
           }
           const o = (y * width + x) * 4;
-          out[o] = sr / n;
-          out[o + 1] = sg / n;
-          out[o + 2] = sb / n;
-          out[o + 3] = sa / n;
+          out[o] = sr / n; out[o + 1] = sg / n; out[o + 2] = sb / n; out[o + 3] = sa / n;
         }
       }
       return out;
@@ -533,8 +605,7 @@
       for (let i = 0; i < px.length; i += 4) {
         if (px[i + 3] < 30) continue;
         const luma = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-        sumLuma += luma;
-        sumSq += luma * luma;
+        sumLuma += luma; sumSq += luma * luma;
         if (luma < 50) darkCount++;
         if (luma > 220) brightCount++;
         total++;
@@ -551,29 +622,23 @@
 
       if (avgLuma < 85 || darkRatio > 0.35) {
         toneLabel = `Dark photo (avg ${Math.round(avgLuma)})`;
-        recBrightness = 22;
-        recContrast = 14;
+        recBrightness = 22; recContrast = 14;
       } else if (avgLuma > 195 || brightRatio > 0.35) {
         toneLabel = `Bright photo (avg ${Math.round(avgLuma)})`;
-        recBrightness = -14;
-        recContrast = 12;
+        recBrightness = -14; recContrast = 12;
       } else if (stdLuma < 34) {
         toneLabel = `Low contrast (avg ${Math.round(avgLuma)})`;
-        recBrightness = 4;
-        recContrast = 20;
+        recBrightness = 4; recContrast = 20;
       }
 
-      const isLowRes = minSide < 300;
-      const isCropped = ratio > 1.25;
-
       return {
-        w, h, minSide, ratio,
+        w, h, minSide,
         avgLuma: Math.round(avgLuma),
         toneLabel,
         recBrightness,
         recContrast,
-        isLowRes,
-        isCropped
+        isLowRes: minSide < 300,
+        isCropped: ratio > 1.25
       };
     }
 
@@ -583,46 +648,29 @@
         diagHintEl.textContent = "Tip: Clear, evenly lit photos produce the cleanest bead patterns.";
         return;
       }
-
       const chips = [
         `<span class="diag-chip">${diag.w} × ${diag.h} px</span>`,
         `<span class="diag-chip ${diag.recBrightness !== 0 || diag.recContrast !== 0 ? "warn" : ""}">${diag.toneLabel}</span>`
       ];
-
-      if (diag.isLowRes) {
-        chips.push(`<span class="diag-chip warn">Low-res source (&lt;300px)</span>`);
-      }
-      if (diag.isCropped) {
-        chips.push(`<span class="diag-chip">Center-cropped to square</span>`);
-      }
-      if (gridSize > diag.minSide * 0.45) {
-        chips.push(`<span class="diag-chip warn">Grid exceeds source detail</span>`);
-      }
-
+      if (diag.isLowRes) chips.push(`<span class="diag-chip warn">Low-res source (&lt;300px)</span>`);
+      if (diag.isCropped) chips.push(`<span class="diag-chip">Center-cropped to square</span>`);
+      if (gridSize > diag.minSide * 0.45) chips.push(`<span class="diag-chip warn">Grid exceeds source detail</span>`);
       diagTagsEl.innerHTML = chips.join("");
-      if (diag.recBrightness !== 0 || diag.recContrast !== 0) {
-        diagHintEl.textContent = `Suggested Auto-Balance: Brightness ${diag.recBrightness > 0 ? "+" : ""}${diag.recBrightness}, Contrast +${diag.recContrast}.`;
-      } else {
-        diagHintEl.textContent = "Lighting looks reasonable. Adjust Pre-Smooth or Speckle Filter to taste.";
-      }
+      diagHintEl.textContent = (diag.recBrightness !== 0 || diag.recContrast !== 0)
+        ? `Suggested Auto-Balance: Brightness ${diag.recBrightness > 0 ? "+" : ""}${diag.recBrightness}, Contrast +${diag.recContrast}.`
+        : "Lighting looks reasonable. Try Floyd–Steinberg for gradients or Paint/Erase for touch-ups.";
     }
 
     function colorDist(a, b) {
-      const dr = a[0] - b[0];
-      const dg = a[1] - b[1];
-      const db = a[2] - b[2];
+      const dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2];
       return Math.sqrt(dr * dr + dg * dg + db * db);
     }
 
     function nearestSwatch(r, g, b, palette) {
-      let best = palette[0];
-      let minDist = Infinity;
+      let best = palette[0], minDist = Infinity;
       for (const c of palette) {
         const d = colorDist([r, g, b], c.rgb);
-        if (d < minDist) {
-          minDist = d;
-          best = c;
-        }
+        if (d < minDist) { minDist = d; best = c; }
       }
       return best;
     }
@@ -636,105 +684,48 @@
       });
       const queue = [];
       for (const [x, y] of corners) {
-        const idx = y * width + x;
-        const i = idx * 4;
+        const idx = y * width + x, i = idx * 4;
         if (data[i + 3] < 30 || seeds.some(s => colorDist([data[i], data[i + 1], data[i + 2]], s) <= tolerance)) {
-          removed[idx] = 1;
-          queue.push(idx);
+          removed[idx] = 1; queue.push(idx);
         }
       }
       const bgRef = seeds[0];
       let head = 0;
       while (head < queue.length) {
         const cur = queue[head++];
-        const cx = cur % width;
-        const cy = (cur - cx) / width;
+        const cx = cur % width, cy = (cur - cx) / width;
         for (const [nx, ny] of [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]]) {
           if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
           const nIdx = ny * width + nx;
           if (removed[nIdx]) continue;
           const i = nIdx * 4;
           if (data[i + 3] < 30 || colorDist([data[i], data[i + 1], data[i + 2]], bgRef) <= tolerance * 1.15) {
-            removed[nIdx] = 1;
-            queue.push(nIdx);
+            removed[nIdx] = 1; queue.push(nIdx);
           }
         }
       }
       return removed;
     }
 
-    function renderPattern() {
-      if (!loadedImage) return;
+    function updateBrushUI() {
+      brushSwatchEl.style.background = `rgb(${activeBrush.rgb.join(",")})`;
+      brushLabelEl.textContent = `${activeBrush.code} ${activeBrush.name}`;
+    }
 
-      const mode = paletteModeSelect.value;
-      const palette = PALETTES[mode] || PALETTES.generic;
-      const size = parseInt(gridSizeSelect.value, 10);
-      const smoothRadius = parseInt(preSmoothInput.value, 10);
-      const brightness = parseInt(brightnessInput.value, 10);
-      const contrast = parseInt(contrastInput.value, 10);
-      const minFilter = parseInt(minBeadFilterInput.value, 10);
-      const bgMode = bgModeSelect.value;
-      const tolerance = parseInt(bgToleranceInput.value, 10);
+    function setActiveTool(tool) {
+      activeTool = tool;
+      toolViewBtn.classList.toggle("active-tool", tool === "view");
+      toolPaintBtn.classList.toggle("active-tool", tool === "paint");
+      toolEraseBtn.classList.toggle("active-tool", tool === "erase");
+      canvas.style.cursor = tool === "view" ? "crosshair" : "cell";
+    }
+
+    function drawCanvasAndLegend() {
+      const size = currentSize;
       const showGrid = showGridSelect.value === "yes";
-
-      smoothValEl.textContent = smoothRadius;
-      brightValEl.textContent = brightness;
-      contrastValEl.textContent = contrast;
-      minValEl.textContent = minFilter;
-      tolValEl.textContent = tolerance;
-
-      renderDiagnostics(currentDiag, size);
-
-      const temp = document.createElement("canvas");
-      temp.width = size;
-      temp.height = size;
-      const tctx = temp.getContext("2d");
-
-      const minSide = Math.min(loadedImage.width, loadedImage.height);
-      const sx = (loadedImage.width - minSide) / 2;
-      const sy = (loadedImage.height - minSide) / 2;
-      tctx.drawImage(loadedImage, sx, sy, minSide, minSide, 0, 0, size, size);
-
-      const rawImg = tctx.getImageData(0, 0, size, size);
-      const removedMask = bgMode === "remove"
-        ? detectBackgroundMask(rawImg.data, size, size, tolerance)
-        : new Uint8Array(size * size);
-
-      const imgData = boxSmoothRGBA(rawImg.data, size, size, smoothRadius);
-
-      const gridSwatches = new Array(size * size).fill(null);
-      const rawCounts = new Map();
-
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          const idx = y * size + x;
-          const i = idx * 4;
-          if (removedMask[idx] || rawImg.data[i + 3] < 30) continue;
-
-          const [r, g, b] = applyToneAdjust(
-            imgData[i], imgData[i + 1], imgData[i + 2],
-            brightness, contrast
-          );
-          const swatch = nearestSwatch(r, g, b, palette);
-          gridSwatches[idx] = swatch;
-          rawCounts.set(swatch.code, (rawCounts.get(swatch.code) || 0) + 1);
-        }
-      }
-
-      if (minFilter > 0 && rawCounts.size > 1) {
-        const kept = palette.filter(c => (rawCounts.get(c.code) || 0) >= minFilter);
-        if (kept.length > 0) {
-          for (let i = 0; i < gridSwatches.length; i++) {
-            const cur = gridSwatches[i];
-            if (!cur) continue;
-            if ((rawCounts.get(cur.code) || 0) < minFilter) {
-              gridSwatches[i] = nearestSwatch(cur.rgb[0], cur.rgb[1], cur.rgb[2], kept);
-            }
-          }
-        }
-      }
-
       const cell = size <= 40 ? 16 : size <= 58 ? 12 : 9;
+      currentCell = cell;
+
       canvas.width = size * cell;
       canvas.height = size * cell;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -774,20 +765,33 @@
       }
 
       if (showGrid) {
-        ctx.strokeStyle = "rgba(0,0,0,0.45)";
-        ctx.lineWidth = 1.5;
+        // Every 5 beads
+        ctx.strokeStyle = "rgba(0,0,0,0.42)";
+        ctx.lineWidth = 1.4;
         for (let k = 0; k <= size; k += 5) {
           ctx.beginPath(); ctx.moveTo(k * cell, 0); ctx.lineTo(k * cell, canvas.height); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(0, k * cell); ctx.lineTo(canvas.width, k * cell); ctx.stroke();
         }
+
+        // 29x29 Pegboard boundary guides
+        ctx.save();
+        ctx.strokeStyle = "rgba(37,99,235,0.88)";
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        for (let k = 29; k < size; k += 29) {
+          ctx.beginPath(); ctx.moveTo(k * cell, 0); ctx.lineTo(k * cell, canvas.height); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, k * cell); ctx.lineTo(canvas.width, k * cell); ctx.stroke();
+        }
+        ctx.restore();
       }
 
       currentRows = Array.from(map.values()).sort((a, b) => b.count - a.count);
       legendList.innerHTML = "";
 
       for (const row of currentRows) {
+        const isSelected = activeBrush && activeBrush.code === row.code;
         const item = document.createElement("div");
-        item.className = "legend-item";
+        item.className = `legend-item ${isSelected ? "selected" : ""}`;
         item.innerHTML = `
           <div class="legend-left">
             <span class="swatch" style="background:rgb(${row.rgb.join(",")})"></span>
@@ -796,133 +800,77 @@
           </div>
           <strong>${row.count}</strong>
         `;
+        item.addEventListener("click", () => {
+          activeBrush = { code: row.code, name: row.name, rgb: row.rgb };
+          updateBrushUI();
+          setActiveTool("paint");
+          drawCanvasAndLegend();
+        });
         legendList.appendChild(item);
       }
 
+      const mode = paletteModeSelect.value;
       const modeLabel = mode === "perler" ? "Perler Approx." : "Generic";
-      totalBeadsEl.textContent = `Total: ${activeBeads} beads · ${modeLabel} · ${size}×${size}`;
-      placeholder.style.display = "none";
-      canvas.style.display = "block";
+      const boardsX = Math.ceil(size / 29);
+      totalBeadsEl.textContent = `Total: ${activeBeads} beads · ${modeLabel} · ${boardsX}×${boardsX} boards`;
 
-      autoBalanceBtn.disabled = false;
-      downloadPngBtn.disabled = false;
+      const hasImage = Boolean(loadedImage);
+      downloadPngBtn.disabled = !hasImage;
+      toolViewBtn.disabled = !hasImage;
+      toolPaintBtn.disabled = !hasImage;
+      toolEraseBtn.disabled = !hasImage;
+      undoBtn.disabled = undoStack.length === 0;
       copyListBtn.disabled = currentRows.length === 0;
       downloadCsvBtn.disabled = currentRows.length === 0;
       downloadTxtBtn.disabled = currentRows.length === 0;
     }
 
-    function buildShoppingTxt() {
-      const modeLabel = paletteModeSelect.value === "perler" ? "Perler Reference (Approximate)" : "Generic Palette";
-      const diagSummary = currentDiag
-        ? `${currentDiag.w}x${currentDiag.h} (${currentDiag.toneLabel})`
-        : "N/A";
-      const header = [
-        "PhotoToBead Shopping List (APPROXIMATE MATCH)",
-        `Palette: ${modeLabel}`,
-        `Source Diag: ${diagSummary}`,
-        `Tone/Filter: B=${brightnessInput.value}, C=${contrastInput.value}, Smooth=${preSmoothInput.value}, Min>=${minBeadFilterInput.value}`,
-        "Note: Screen colors vary. Verify against physical bead swatch cards.",
-        "----------------------------------------"
-      ];
-      const lines = currentRows.map(r => `${r.code}\t${r.name}\t${r.count}`);
-      return [...header, ...lines].join("\n");
-    }
+    function renderPattern() {
+      if (!loadedImage) return;
 
-    function buildShoppingCsv() {
-      const esc = v => `"${String(v).replace(/"/g, '""')}"`;
-      const rows = [
-        ["Code", "Color", "Count", "PaletteMode", "MatchType"],
-        ...currentRows.map(r => [r.code, r.name, r.count, paletteModeSelect.value, "Approximate"])
-      ];
-      return rows.map(r => r.map(esc).join(",")).join("\n");
-    }
-
-    function triggerDownload(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    imageInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          loadedImage = img;
-          currentDiag = analyzeImage(img);
-          renderPattern();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    autoBalanceBtn.addEventListener("click", () => {
-      if (!currentDiag) return;
-      brightnessInput.value = currentDiag.recBrightness;
-      contrastInput.value = currentDiag.recContrast;
-      statusText.textContent = `Applied Auto-Balance (B=${currentDiag.recBrightness}, C=${currentDiag.recContrast}).`;
-      renderPattern();
-    });
-
-    [paletteModeSelect, gridSizeSelect, bgModeSelect, showGridSelect].forEach(el =>
-      el.addEventListener("change", renderPattern)
-    );
-    [preSmoothInput, brightnessInput, contrastInput, minBeadFilterInput, bgToleranceInput].forEach(el =>
-      el.addEventListener("input", renderPattern)
-    );
-
-    resetAdjustBtn.addEventListener("click", () => {
-      preSmoothInput.value = 1;
-      brightnessInput.value = 0;
-      contrastInput.value = 0;
-      minBeadFilterInput.value = 5;
-      bgToleranceInput.value = 36;
-      statusText.textContent = "Reset sliders to default.";
-      renderPattern();
-    });
-
-    copyListBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(buildShoppingTxt());
-        statusText.textContent = "Copied shopping list to clipboard.";
-      } catch {
-        statusText.textContent = "Copy blocked by browser; use Export TXT.";
+      const mode = paletteModeSelect.value;
+      const palette = PALETTES[mode] || PALETTES.generic;
+      if (!palette.some(c => c.code === activeBrush.code)) {
+        activeBrush = palette[0];
       }
-    });
+      updateBrushUI();
 
-    downloadCsvBtn.addEventListener("click", () => {
-      triggerDownload(buildShoppingCsv(), "phototobead-shopping-list.csv", "text/csv;charset=utf-8;");
-      statusText.textContent = "Downloaded CSV shopping list.";
-    });
+      const size = parseInt(gridSizeSelect.value, 10);
+      currentSize = size;
+      const ditherMode = ditherModeSelect.value;
+      const smoothRadius = parseInt(preSmoothInput.value, 10);
+      const brightness = parseInt(brightnessInput.value, 10);
+      const contrast = parseInt(contrastInput.value, 10);
+      const minFilter = parseInt(minBeadFilterInput.value, 10);
+      const bgMode = bgModeSelect.value;
+      const tolerance = parseInt(bgToleranceInput.value, 10);
 
-    downloadTxtBtn.addEventListener("click", () => {
-      triggerDownload(buildShoppingTxt(), "phototobead-shopping-list.txt", "text/plain;charset=utf-8;");
-      statusText.textContent = "Downloaded TXT shopping list.";
-    });
+      smoothValEl.textContent = smoothRadius;
+      brightValEl.textContent = brightness;
+      contrastValEl.textContent = contrast;
+      minValEl.textContent = minFilter;
+      tolValEl.textContent = tolerance;
 
-    downloadPngBtn.addEventListener("click", () => {
-      const a = document.createElement("a");
-      a.download = "phototobead-pattern.png";
-      a.href = canvas.toDataURL("image/png");
-      a.click();
-    });
+      renderDiagnostics(currentDiag, size);
 
-    toggleProDemoBtn.addEventListener("click", () => {
-      proDemoUnlocked = !proDemoUnlocked;
-      toggleProDemoBtn.textContent = proDemoUnlocked
-        ? "Demo Unlocked: Ready for Checkout Link"
-        : "Preview Unlocked Mode (Demo)";
-      statusText.textContent = proDemoUnlocked
-        ? "Pro UI preview active (no real payment processed)."
-        : "";
-    });
-  </script>
-</body>
-</html>
+      const temp = document.createElement("canvas");
+      temp.width = size;
+      temp.height = size;
+      const tctx = temp.getContext("2d");
+
+      const minSide = Math.min(loadedImage.width, loadedImage.height);
+      const sx = (loadedImage.width - minSide) / 2;
+      const sy = (loadedImage.height - minSide) / 2;
+      tctx.drawImage(loadedImage, sx, sy, minSide, minSide, 0, 0, size, size);
+
+      const rawImg = tctx.getImageData(0, 0, size, size);
+      const removedMask = bgMode === "remove"
+        ? detectBackgroundMask(rawImg.data, size, size, tolerance)
+        : new Uint8Array(size * size);
+
+      const smoothed = boxSmoothRGBA(rawImg.data, size, size, smoothRadius);
+      const buf = new Float32Array(size * size * 3);
+
+      for (let i = 0, p = 0; i < smoothed.length; i += 4, p += 3) {
+        const [r, g, b] = applyToneAdjust(smoothed[i], smoothed[i + 1], smoothed[i + 2], brightness, contrast);
+        buf[p] = r; buf[p + 1] = g; buf[p + 2] = b;
