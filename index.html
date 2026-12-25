@@ -434,443 +434,686 @@
   </div>
 
   <script>
-    const PALETTES = {
-      perler: [
-        { code: "P01", name: "White", rgb: [248, 248, 248] },
-        { code: "P18", name: "Black", rgb: [30, 30, 34] },
-        { code: "P17", name: "Gray", rgb: [142, 146, 153] },
-        { code: "P70", name: "Light Gray", rgb: [195, 198, 204] },
-        { code: "P12", name: "Red", rgb: [204, 38, 45] },
-        { code: "P59", name: "Cherry / Crimson", rgb: [152, 27, 42] },
-        { code: "P06", name: "Pink", rgb: [236, 125, 174] },
-        { code: "P56", name: "Pastel Pink", rgb: [247, 199, 219] },
-        { code: "P04", name: "Orange", rgb: [242, 108, 36] },
-        { code: "P54", name: "Peach", rgb: [247, 178, 134] },
-        { code: "P19", name: "Tan / Skin", rgb: [222, 178, 140] },
-        { code: "P03", name: "Yellow", rgb: [246, 208, 36] },
-        { code: "P53", name: "Pastel Yellow", rgb: [248, 234, 155] },
-        { code: "P11", name: "Green", rgb: [38, 148, 76] },
-        { code: "P55", name: "Pastel Green", rgb: [156, 219, 158] },
-        { code: "P10", name: "Dark Green", rgb: [24, 88, 54] },
-        { code: "P09", name: "Light Blue", rgb: [82, 168, 224] },
-        { code: "P08", name: "Blue", rgb: [34, 88, 178] },
-        { code: "P13", name: "Dark Blue", rgb: [28, 48, 108] },
-        { code: "P07", name: "Purple", rgb: [118, 66, 158] },
-        { code: "P57", name: "Pastel Lavender", rgb: [193, 174, 222] },
-        { code: "P20", name: "Light Brown", rgb: [164, 114, 72] },
-        { code: "P21", name: "Brown", rgb: [104, 62, 34] },
-        { code: "P80", name: "Dark Brown", rgb: [62, 38, 24] }
-      ],
-      generic: [
-        { code: "G01", name: "White", rgb: [255, 255, 255] },
-        { code: "G02", name: "Black", rgb: [24, 24, 27] },
-        { code: "G03", name: "Charcoal", rgb: [63, 63, 70] },
-        { code: "G04", name: "Light Gray", rgb: [185, 190, 198] },
-        { code: "G05", name: "Red", rgb: [220, 38, 38] },
-        { code: "G06", name: "Crimson", rgb: [153, 27, 27] },
-        { code: "G07", name: "Pink", rgb: [244, 114, 182] },
-        { code: "G08", name: "Light Pink", rgb: [251, 207, 232] },
-        { code: "G09", name: "Orange", rgb: [249, 115, 22] },
-        { code: "G10", name: "Peach", rgb: [253, 186, 116] },
-        { code: "G11", name: "Skin Tone", rgb: [245, 208, 178] },
-        { code: "G12", name: "Yellow", rgb: [250, 204, 21] },
-        { code: "G13", name: "Cream", rgb: [254, 243, 199] },
-        { code: "G14", name: "Lime Green", rgb: [132, 204, 22] },
-        { code: "G15", name: "Green", rgb: [22, 163, 74] },
-        { code: "G16", name: "Dark Green", rgb: [20, 83, 45] },
-        { code: "G17", name: "Mint", rgb: [110, 231, 183] },
-        { code: "G18", name: "Sky Blue", rgb: [56, 189, 248] },
-        { code: "G19", name: "Blue", rgb: [37, 99, 235] },
-        { code: "G20", name: "Navy", rgb: [30, 58, 138] },
-        { code: "G21", name: "Purple", rgb: [147, 51, 234] },
-        { code: "G22", name: "Lavender", rgb: [196, 181, 253] },
-        { code: "G23", name: "Light Brown", rgb: [180, 120, 72] },
-        { code: "G24", name: "Brown", rgb: [113, 63, 18] }
-      ]
-    };
+    window.addEventListener("DOMContentLoaded", () => {
+      const PALETTES = {
+        perler: [
+          { code: "P01", name: "White", rgb: [248, 248, 248] },
+          { code: "P18", name: "Black", rgb: [30, 30, 34] },
+          { code: "P17", name: "Gray", rgb: [142, 146, 153] },
+          { code: "P70", name: "Light Gray", rgb: [195, 198, 204] },
+          { code: "P12", name: "Red", rgb: [204, 38, 45] },
+          { code: "P59", name: "Cherry / Crimson", rgb: [152, 27, 42] },
+          { code: "P06", name: "Pink", rgb: [236, 125, 174] },
+          { code: "P56", name: "Pastel Pink", rgb: [247, 199, 219] },
+          { code: "P04", name: "Orange", rgb: [242, 108, 36] },
+          { code: "P54", name: "Peach", rgb: [247, 178, 134] },
+          { code: "P19", name: "Tan / Skin", rgb: [222, 178, 140] },
+          { code: "P03", name: "Yellow", rgb: [246, 208, 36] },
+          { code: "P53", name: "Pastel Yellow", rgb: [248, 234, 155] },
+          { code: "P11", name: "Green", rgb: [38, 148, 76] },
+          { code: "P55", name: "Pastel Green", rgb: [156, 219, 158] },
+          { code: "P10", name: "Dark Green", rgb: [24, 88, 54] },
+          { code: "P09", name: "Light Blue", rgb: [82, 168, 224] },
+          { code: "P08", name: "Blue", rgb: [34, 88, 178] },
+          { code: "P13", name: "Dark Blue", rgb: [28, 48, 108] },
+          { code: "P07", name: "Purple", rgb: [118, 66, 158] },
+          { code: "P57", name: "Pastel Lavender", rgb: [193, 174, 222] },
+          { code: "P20", name: "Light Brown", rgb: [164, 114, 72] },
+          { code: "P21", name: "Brown", rgb: [104, 62, 34] },
+          { code: "P80", name: "Dark Brown", rgb: [62, 38, 24] }
+        ],
+        generic: [
+          { code: "G01", name: "White", rgb: [255, 255, 255] },
+          { code: "G02", name: "Black", rgb: [24, 24, 27] },
+          { code: "G03", name: "Charcoal", rgb: [63, 63, 70] },
+          { code: "G04", name: "Light Gray", rgb: [185, 190, 198] },
+          { code: "G05", name: "Red", rgb: [220, 38, 38] },
+          { code: "G06", name: "Crimson", rgb: [153, 27, 27] },
+          { code: "G07", name: "Pink", rgb: [244, 114, 182] },
+          { code: "G08", name: "Light Pink", rgb: [251, 207, 232] },
+          { code: "G09", name: "Orange", rgb: [249, 115, 22] },
+          { code: "G10", name: "Peach", rgb: [253, 186, 116] },
+          { code: "G11", name: "Skin Tone", rgb: [245, 208, 178] },
+          { code: "G12", name: "Yellow", rgb: [250, 204, 21] },
+          { code: "G13", name: "Cream", rgb: [254, 243, 199] },
+          { code: "G14", name: "Lime Green", rgb: [132, 204, 22] },
+          { code: "G15", name: "Green", rgb: [22, 163, 74] },
+          { code: "G16", name: "Dark Green", rgb: [20, 83, 45] },
+          { code: "G17", name: "Mint", rgb: [110, 231, 183] },
+          { code: "G18", name: "Sky Blue", rgb: [56, 189, 248] },
+          { code: "G19", name: "Blue", rgb: [37, 99, 235] },
+          { code: "G20", name: "Navy", rgb: [30, 58, 138] },
+          { code: "G21", name: "Purple", rgb: [147, 51, 234] },
+          { code: "G22", name: "Lavender", rgb: [196, 181, 253] },
+          { code: "G23", name: "Light Brown", rgb: [180, 120, 72] },
+          { code: "G24", name: "Brown", rgb: [113, 63, 18] }
+        ]
+      };
 
-    const imageInput = document.getElementById("imageInput");
-    const paletteModeSelect = document.getElementById("paletteMode");
-    const gridSizeSelect = document.getElementById("gridSize");
-    const ditherModeSelect = document.getElementById("ditherMode");
-    const preSmoothInput = document.getElementById("preSmooth");
-    const brightnessInput = document.getElementById("brightness");
-    const contrastInput = document.getElementById("contrast");
-    const minBeadFilterInput = document.getElementById("minBeadFilter");
-    const bgModeSelect = document.getElementById("bgMode");
-    const bgToleranceInput = document.getElementById("bgTolerance");
-    const showGridSelect = document.getElementById("showGrid");
+      const imageInput = document.getElementById("imageInput");
+      const paletteModeSelect = document.getElementById("paletteMode");
+      const gridSizeSelect = document.getElementById("gridSize");
+      const ditherModeSelect = document.getElementById("ditherMode");
+      const preSmoothInput = document.getElementById("preSmooth");
+      const brightnessInput = document.getElementById("brightness");
+      const contrastInput = document.getElementById("contrast");
+      const minBeadFilterInput = document.getElementById("minBeadFilter");
+      const bgModeSelect = document.getElementById("bgMode");
+      const bgToleranceInput = document.getElementById("bgTolerance");
+      const showGridSelect = document.getElementById("showGrid");
 
-    const autoBalanceBtn = document.getElementById("autoBalanceBtn");
-    const resetAdjustBtn = document.getElementById("resetAdjustBtn");
-    const downloadPngBtn = document.getElementById("downloadPngBtn");
+      const autoBalanceBtn = document.getElementById("autoBalanceBtn");
+      const resetAdjustBtn = document.getElementById("resetAdjustBtn");
+      const downloadPngBtn = document.getElementById("downloadPngBtn");
 
-    const toolViewBtn = document.getElementById("toolViewBtn");
-    const toolPaintBtn = document.getElementById("toolPaintBtn");
-    const toolEraseBtn = document.getElementById("toolEraseBtn");
-    const undoBtn = document.getElementById("undoBtn");
-    const brushSwatchEl = document.getElementById("brushSwatch");
-    const brushLabelEl = document.getElementById("brushLabel");
+      const toolViewBtn = document.getElementById("toolViewBtn");
+      const toolPaintBtn = document.getElementById("toolPaintBtn");
+      const toolEraseBtn = document.getElementById("toolEraseBtn");
+      const undoBtn = document.getElementById("undoBtn");
+      const brushSwatchEl = document.getElementById("brushSwatch");
+      const brushLabelEl = document.getElementById("brushLabel");
 
-    const copyListBtn = document.getElementById("copyListBtn");
-    const downloadCsvBtn = document.getElementById("downloadCsvBtn");
-    const downloadTxtBtn = document.getElementById("downloadTxtBtn");
-    const toggleProDemoBtn = document.getElementById("toggleProDemoBtn");
+      const copyListBtn = document.getElementById("copyListBtn");
+      const downloadCsvBtn = document.getElementById("downloadCsvBtn");
+      const downloadTxtBtn = document.getElementById("downloadTxtBtn");
+      const toggleProDemoBtn = document.getElementById("toggleProDemoBtn");
 
-    const smoothValEl = document.getElementById("smoothVal");
-    const brightValEl = document.getElementById("brightVal");
-    const contrastValEl = document.getElementById("contrastVal");
-    const minValEl = document.getElementById("minVal");
-    const tolValEl = document.getElementById("tolVal");
+      const smoothValEl = document.getElementById("smoothVal");
+      const brightValEl = document.getElementById("brightVal");
+      const contrastValEl = document.getElementById("contrastVal");
+      const minValEl = document.getElementById("minVal");
+      const tolValEl = document.getElementById("tolVal");
 
-    const diagTagsEl = document.getElementById("diagTags");
-    const diagHintEl = document.getElementById("diagHint");
+      const diagTagsEl = document.getElementById("diagTags");
+      const diagHintEl = document.getElementById("diagHint");
 
-    const canvas = document.getElementById("patternCanvas");
-    const ctx = canvas.getContext("2d");
-    const canvasMetaEl = document.getElementById("canvasMeta");
-    const placeholder = document.getElementById("placeholder");
-    const legendList = document.getElementById("legendList");
-    const totalBeadsEl = document.getElementById("totalBeads");
-    const statusText = document.getElementById("statusText");
+      const canvas = document.getElementById("patternCanvas");
+      const ctx = canvas.getContext("2d");
+      const canvasMetaEl = document.getElementById("canvasMeta");
+      const placeholder = document.getElementById("placeholder");
+      const legendList = document.getElementById("legendList");
+      const totalBeadsEl = document.getElementById("totalBeads");
+      const statusText = document.getElementById("statusText");
 
-    let loadedImage = null;
-    let currentDiag = null;
-    let currentSize = 48;
-    let currentCell = 12;
-    let gridSwatches = [];
-    let undoStack = [];
-    let currentRows = [];
-    let activeTool = "view"; // 'view' | 'paint' | 'erase'
-    let activeBrush = PALETTES.perler[0];
-    let isPointerDown = false;
-    let strokeSnapshotTaken = false;
-    let proDemoUnlocked = false;
+      let loadedImage = null;
+      let currentDiag = null;
+      let currentSize = 48;
+      let currentCell = 12;
+      let gridSwatches = [];
+      let undoStack = [];
+      let currentRows = [];
+      let activeTool = "view";
+      let activeBrush = { ...PALETTES.perler[0] };
+      let isPointerDown = false;
+      let strokeSnapshotTaken = false;
+      let proDemoUnlocked = false;
 
-    function clampByte(v) {
-      return Math.max(0, Math.min(255, Math.round(v)));
-    }
+      function clampByte(v) {
+        return Math.max(0, Math.min(255, Math.round(v)));
+      }
 
-    function applyToneAdjust(r, g, b, brightness, contrast) {
-      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-      const shadowLift = luma < 75 ? (75 - luma) * 0.14 : 0;
-      const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
-      return [
-        clampByte(factor * (r + shadowLift - 128) + 128 + brightness),
-        clampByte(factor * (g + shadowLift - 128) + 128 + brightness),
-        clampByte(factor * (b + shadowLift - 128) + 128 + brightness)
-      ];
-    }
+      function applyToneAdjust(r, g, b, brightness, contrast) {
+        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        const shadowLift = luma < 75 ? (75 - luma) * 0.14 : 0;
+        const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+        return [
+          clampByte(factor * (r + shadowLift - 128) + 128 + brightness),
+          clampByte(factor * (g + shadowLift - 128) + 128 + brightness),
+          clampByte(factor * (b + shadowLift - 128) + 128 + brightness)
+        ];
+      }
 
-    function boxSmoothRGBA(data, width, height, radius) {
-      if (radius <= 0) return data;
-      const out = new Uint8ClampedArray(data.length);
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          let sr = 0, sg = 0, sb = 0, sa = 0, n = 0;
-          for (let dy = -radius; dy <= radius; dy++) {
-            const ny = y + dy;
-            if (ny < 0 || ny >= height) continue;
-            for (let dx = -radius; dx <= radius; dx++) {
-              const nx = x + dx;
-              if (nx < 0 || nx >= width) continue;
-              const i = (ny * width + nx) * 4;
-              sr += data[i]; sg += data[i + 1]; sb += data[i + 2]; sa += data[i + 3];
-              n++;
+      function boxSmoothRGBA(data, width, height, radius) {
+        if (radius <= 0) return data;
+        const out = new Uint8ClampedArray(data.length);
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            let sr = 0, sg = 0, sb = 0, sa = 0, n = 0;
+            for (let dy = -radius; dy <= radius; dy++) {
+              const ny = y + dy;
+              if (ny < 0 || ny >= height) continue;
+              for (let dx = -radius; dx <= radius; dx++) {
+                const nx = x + dx;
+                if (nx < 0 || nx >= width) continue;
+                const i = (ny * width + nx) * 4;
+                sr += data[i]; sg += data[i + 1]; sb += data[i + 2]; sa += data[i + 3];
+                n++;
+              }
+            }
+            const o = (y * width + x) * 4;
+            out[o] = sr / n; out[o + 1] = sg / n; out[o + 2] = sb / n; out[o + 3] = sa / n;
+          }
+        }
+        return out;
+      }
+
+      function analyzeImage(img) {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const minSide = Math.min(w, h);
+        const ratio = Math.max(w, h) / Math.max(1, minSide);
+
+        const sample = document.createElement("canvas");
+        const sw = 96;
+        const sh = Math.max(1, Math.round((h / Math.max(1, w)) * sw));
+        sample.width = sw;
+        sample.height = sh;
+        const sctx = sample.getContext("2d");
+        sctx.drawImage(img, 0, 0, sw, sh);
+        const px = sctx.getImageData(0, 0, sw, sh).data;
+
+        let sumLuma = 0, sumSq = 0, darkCount = 0, brightCount = 0, total = 0;
+        for (let i = 0; i < px.length; i += 4) {
+          if (px[i + 3] < 30) continue;
+          const luma = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+          sumLuma += luma; sumSq += luma * luma;
+          if (luma < 50) darkCount++;
+          if (luma > 220) brightCount++;
+          total++;
+        }
+
+        const avgLuma = total ? sumLuma / total : 128;
+        const stdLuma = total ? Math.sqrt(Math.max(0, sumSq / total - avgLuma * avgLuma)) : 40;
+        const darkRatio = total ? darkCount / total : 0;
+        const brightRatio = total ? brightCount / total : 0;
+
+        let toneLabel = "Balanced lighting";
+        let recBrightness = 0;
+        let recContrast = 0;
+
+        if (avgLuma < 85 || darkRatio > 0.35) {
+          toneLabel = `Dark photo (avg ${Math.round(avgLuma)})`;
+          recBrightness = 22; recContrast = 14;
+        } else if (avgLuma > 195 || brightRatio > 0.35) {
+          toneLabel = `Bright photo (avg ${Math.round(avgLuma)})`;
+          recBrightness = -14; recContrast = 12;
+        } else if (stdLuma < 34) {
+          toneLabel = `Low contrast (avg ${Math.round(avgLuma)})`;
+          recBrightness = 4; recContrast = 20;
+        }
+
+        return {
+          w, h, minSide,
+          avgLuma: Math.round(avgLuma),
+          toneLabel,
+          recBrightness,
+          recContrast,
+          isLowRes: minSide < 300,
+          isCropped: ratio > 1.25
+        };
+      }
+
+      function renderDiagnostics(diag, gridSize) {
+        if (!diag) {
+          diagTagsEl.innerHTML = `<span class="diag-chip">Waiting for photo diagnostics…</span>`;
+          diagHintEl.textContent = "Tip: Clear, evenly lit photos produce the cleanest bead patterns.";
+          return;
+        }
+        const chips = [
+          `<span class="diag-chip">${diag.w} × ${diag.h} px</span>`,
+          `<span class="diag-chip ${diag.recBrightness !== 0 || diag.recContrast !== 0 ? "warn" : ""}">${diag.toneLabel}</span>`
+        ];
+        if (diag.isLowRes) chips.push(`<span class="diag-chip warn">Low-res source (&lt;300px)</span>`);
+        if (diag.isCropped) chips.push(`<span class="diag-chip">Center-cropped to square</span>`);
+        if (gridSize > diag.minSide * 0.45) chips.push(`<span class="diag-chip warn">Grid exceeds source detail</span>`);
+        diagTagsEl.innerHTML = chips.join("");
+        diagHintEl.textContent = (diag.recBrightness !== 0 || diag.recContrast !== 0)
+          ? `Suggested Auto-Balance: Brightness ${diag.recBrightness > 0 ? "+" : ""}${diag.recBrightness}, Contrast +${diag.recContrast}.`
+          : "Lighting looks reasonable. Try Floyd–Steinberg for gradients or Paint/Erase for touch-ups.";
+      }
+
+      function colorDist(a, b) {
+        const dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2];
+        return Math.sqrt(dr * dr + dg * dg + db * db);
+      }
+
+      function nearestSwatch(r, g, b, palette) {
+        let best = palette[0], minDist = Infinity;
+        for (const c of palette) {
+          const d = colorDist([r, g, b], c.rgb);
+          if (d < minDist) { minDist = d; best = c; }
+        }
+        return best;
+      }
+
+      function detectBackgroundMask(data, width, height, tolerance) {
+        const removed = new Uint8Array(width * height);
+        const corners = [[0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]];
+        const seeds = corners.map(([x, y]) => {
+          const i = (y * width + x) * 4;
+          return [data[i], data[i + 1], data[i + 2]];
+        });
+        const queue = [];
+        for (const [x, y] of corners) {
+          const idx = y * width + x, i = idx * 4;
+          if (data[i + 3] < 30 || seeds.some(s => colorDist([data[i], data[i + 1], data[i + 2]], s) <= tolerance)) {
+            removed[idx] = 1; queue.push(idx);
+          }
+        }
+        const bgRef = seeds[0];
+        let head = 0;
+        while (head < queue.length) {
+          const cur = queue[head++];
+          const cx = cur % width, cy = (cur - cx) / width;
+          for (const [nx, ny] of [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]]) {
+            if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+            const nIdx = ny * width + nx;
+            if (removed[nIdx]) continue;
+            const i = nIdx * 4;
+            if (data[i + 3] < 30 || colorDist([data[i], data[i + 1], data[i + 2]], bgRef) <= tolerance * 1.15) {
+              removed[nIdx] = 1; queue.push(nIdx);
             }
           }
-          const o = (y * width + x) * 4;
-          out[o] = sr / n; out[o + 1] = sg / n; out[o + 2] = sb / n; out[o + 3] = sa / n;
         }
-      }
-      return out;
-    }
-
-    function analyzeImage(img) {
-      const w = img.naturalWidth || img.width;
-      const h = img.naturalHeight || img.height;
-      const minSide = Math.min(w, h);
-      const ratio = Math.max(w, h) / Math.max(1, minSide);
-
-      const sample = document.createElement("canvas");
-      const sw = 96;
-      const sh = Math.max(1, Math.round((h / w) * sw));
-      sample.width = sw;
-      sample.height = sh;
-      const sctx = sample.getContext("2d");
-      sctx.drawImage(img, 0, 0, sw, sh);
-      const px = sctx.getImageData(0, 0, sw, sh).data;
-
-      let sumLuma = 0, sumSq = 0, darkCount = 0, brightCount = 0, total = 0;
-      for (let i = 0; i < px.length; i += 4) {
-        if (px[i + 3] < 30) continue;
-        const luma = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-        sumLuma += luma; sumSq += luma * luma;
-        if (luma < 50) darkCount++;
-        if (luma > 220) brightCount++;
-        total++;
+        return removed;
       }
 
-      const avgLuma = total ? sumLuma / total : 128;
-      const stdLuma = total ? Math.sqrt(Math.max(0, sumSq / total - avgLuma * avgLuma)) : 40;
-      const darkRatio = total ? darkCount / total : 0;
-      const brightRatio = total ? brightCount / total : 0;
-
-      let toneLabel = "Balanced lighting";
-      let recBrightness = 0;
-      let recContrast = 0;
-
-      if (avgLuma < 85 || darkRatio > 0.35) {
-        toneLabel = `Dark photo (avg ${Math.round(avgLuma)})`;
-        recBrightness = 22; recContrast = 14;
-      } else if (avgLuma > 195 || brightRatio > 0.35) {
-        toneLabel = `Bright photo (avg ${Math.round(avgLuma)})`;
-        recBrightness = -14; recContrast = 12;
-      } else if (stdLuma < 34) {
-        toneLabel = `Low contrast (avg ${Math.round(avgLuma)})`;
-        recBrightness = 4; recContrast = 20;
+      function updateBrushUI() {
+        brushSwatchEl.style.background = `rgb(${activeBrush.rgb.join(",")})`;
+        brushLabelEl.textContent = `${activeBrush.code} ${activeBrush.name}`;
       }
 
-      return {
-        w, h, minSide,
-        avgLuma: Math.round(avgLuma),
-        toneLabel,
-        recBrightness,
-        recContrast,
-        isLowRes: minSide < 300,
-        isCropped: ratio > 1.25
-      };
-    }
-
-    function renderDiagnostics(diag, gridSize) {
-      if (!diag) {
-        diagTagsEl.innerHTML = `<span class="diag-chip">Waiting for photo diagnostics…</span>`;
-        diagHintEl.textContent = "Tip: Clear, evenly lit photos produce the cleanest bead patterns.";
-        return;
+      function setActiveTool(tool) {
+        activeTool = tool;
+        toolViewBtn.classList.toggle("active-tool", tool === "view");
+        toolPaintBtn.classList.toggle("active-tool", tool === "paint");
+        toolEraseBtn.classList.toggle("active-tool", tool === "erase");
+        canvas.style.cursor = tool === "view" ? "crosshair" : "cell";
       }
-      const chips = [
-        `<span class="diag-chip">${diag.w} × ${diag.h} px</span>`,
-        `<span class="diag-chip ${diag.recBrightness !== 0 || diag.recContrast !== 0 ? "warn" : ""}">${diag.toneLabel}</span>`
-      ];
-      if (diag.isLowRes) chips.push(`<span class="diag-chip warn">Low-res source (&lt;300px)</span>`);
-      if (diag.isCropped) chips.push(`<span class="diag-chip">Center-cropped to square</span>`);
-      if (gridSize > diag.minSide * 0.45) chips.push(`<span class="diag-chip warn">Grid exceeds source detail</span>`);
-      diagTagsEl.innerHTML = chips.join("");
-      diagHintEl.textContent = (diag.recBrightness !== 0 || diag.recContrast !== 0)
-        ? `Suggested Auto-Balance: Brightness ${diag.recBrightness > 0 ? "+" : ""}${diag.recBrightness}, Contrast +${diag.recContrast}.`
-        : "Lighting looks reasonable. Try Floyd–Steinberg for gradients or Paint/Erase for touch-ups.";
-    }
 
-    function colorDist(a, b) {
-      const dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2];
-      return Math.sqrt(dr * dr + dg * dg + db * db);
-    }
+      function drawCanvasAndLegend() {
+        const size = currentSize;
+        const showGrid = showGridSelect.value === "yes";
+        const cell = size <= 40 ? 16 : size <= 58 ? 12 : 9;
+        currentCell = cell;
 
-    function nearestSwatch(r, g, b, palette) {
-      let best = palette[0], minDist = Infinity;
-      for (const c of palette) {
-        const d = colorDist([r, g, b], c.rgb);
-        if (d < minDist) { minDist = d; best = c; }
-      }
-      return best;
-    }
+        canvas.width = size * cell;
+        canvas.height = size * cell;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    function detectBackgroundMask(data, width, height, tolerance) {
-      const removed = new Uint8Array(width * height);
-      const corners = [[0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]];
-      const seeds = corners.map(([x, y]) => {
-        const i = (y * width + x) * 4;
-        return [data[i], data[i + 1], data[i + 2]];
-      });
-      const queue = [];
-      for (const [x, y] of corners) {
-        const idx = y * width + x, i = idx * 4;
-        if (data[i + 3] < 30 || seeds.some(s => colorDist([data[i], data[i + 1], data[i + 2]], s) <= tolerance)) {
-          removed[idx] = 1; queue.push(idx);
-        }
-      }
-      const bgRef = seeds[0];
-      let head = 0;
-      while (head < queue.length) {
-        const cur = queue[head++];
-        const cx = cur % width, cy = (cur - cx) / width;
-        for (const [nx, ny] of [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]]) {
-          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
-          const nIdx = ny * width + nx;
-          if (removed[nIdx]) continue;
-          const i = nIdx * 4;
-          if (data[i + 3] < 30 || colorDist([data[i], data[i + 1], data[i + 2]], bgRef) <= tolerance * 1.15) {
-            removed[nIdx] = 1; queue.push(nIdx);
-          }
-        }
-      }
-      return removed;
-    }
+        const map = new Map();
+        let activeBeads = 0;
 
-    function updateBrushUI() {
-      brushSwatchEl.style.background = `rgb(${activeBrush.rgb.join(",")})`;
-      brushLabelEl.textContent = `${activeBrush.code} ${activeBrush.name}`;
-    }
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const idx = y * size + x;
+            const swatch = gridSwatches[idx];
 
-    function setActiveTool(tool) {
-      activeTool = tool;
-      toolViewBtn.classList.toggle("active-tool", tool === "view");
-      toolPaintBtn.classList.toggle("active-tool", tool === "paint");
-      toolEraseBtn.classList.toggle("active-tool", tool === "erase");
-      canvas.style.cursor = tool === "view" ? "crosshair" : "cell";
-    }
+            if (!swatch) {
+              if (showGrid) {
+                ctx.strokeStyle = "rgba(15,23,42,0.12)";
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x * cell, y * cell, cell, cell);
+              }
+              continue;
+            }
 
-    function drawCanvasAndLegend() {
-      const size = currentSize;
-      const showGrid = showGridSelect.value === "yes";
-      const cell = size <= 40 ? 16 : size <= 58 ? 12 : 9;
-      currentCell = cell;
+            const key = `${swatch.code}|${swatch.name}`;
+            const prev = map.get(key) || { code: swatch.code, name: swatch.name, rgb: swatch.rgb, count: 0 };
+            prev.count += 1;
+            map.set(key, prev);
+            activeBeads += 1;
 
-      canvas.width = size * cell;
-      canvas.height = size * cell;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = `rgb(${swatch.rgb.join(",")})`;
+            ctx.fillRect(x * cell, y * cell, cell, cell);
 
-      const map = new Map();
-      let activeBeads = 0;
-
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          const idx = y * size + x;
-          const swatch = gridSwatches[idx];
-
-          if (!swatch) {
             if (showGrid) {
-              ctx.strokeStyle = "rgba(15,23,42,0.12)";
+              ctx.strokeStyle = "rgba(0,0,0,0.18)";
               ctx.lineWidth = 1;
               ctx.strokeRect(x * cell, y * cell, cell, cell);
             }
-            continue;
-          }
-
-          const key = `${swatch.code}|${swatch.name}`;
-          const prev = map.get(key) || { code: swatch.code, name: swatch.name, rgb: swatch.rgb, count: 0 };
-          prev.count += 1;
-          map.set(key, prev);
-          activeBeads += 1;
-
-          ctx.fillStyle = `rgb(${swatch.rgb.join(",")})`;
-          ctx.fillRect(x * cell, y * cell, cell, cell);
-
-          if (showGrid) {
-            ctx.strokeStyle = "rgba(0,0,0,0.18)";
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x * cell, y * cell, cell, cell);
           }
         }
-      }
 
-      if (showGrid) {
-        // Every 5 beads
-        ctx.strokeStyle = "rgba(0,0,0,0.42)";
-        ctx.lineWidth = 1.4;
-        for (let k = 0; k <= size; k += 5) {
-          ctx.beginPath(); ctx.moveTo(k * cell, 0); ctx.lineTo(k * cell, canvas.height); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(0, k * cell); ctx.lineTo(canvas.width, k * cell); ctx.stroke();
+        if (showGrid) {
+          ctx.strokeStyle = "rgba(0,0,0,0.42)";
+          ctx.lineWidth = 1.4;
+          for (let k = 0; k <= size; k += 5) {
+            ctx.beginPath(); ctx.moveTo(k * cell, 0); ctx.lineTo(k * cell, canvas.height); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, k * cell); ctx.lineTo(canvas.width, k * cell); ctx.stroke();
+          }
+
+          ctx.save();
+          ctx.strokeStyle = "rgba(37,99,235,0.88)";
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([6, 4]);
+          for (let k = 29; k < size; k += 29) {
+            ctx.beginPath(); ctx.moveTo(k * cell, 0); ctx.lineTo(k * cell, canvas.height); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, k * cell); ctx.lineTo(canvas.width, k * cell); ctx.stroke();
+          }
+          ctx.restore();
         }
 
-        // 29x29 Pegboard boundary guides
-        ctx.save();
-        ctx.strokeStyle = "rgba(37,99,235,0.88)";
-        ctx.lineWidth = 2.2;
-        ctx.setLineDash([6, 4]);
-        for (let k = 29; k < size; k += 29) {
-          ctx.beginPath(); ctx.moveTo(k * cell, 0); ctx.lineTo(k * cell, canvas.height); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(0, k * cell); ctx.lineTo(canvas.width, k * cell); ctx.stroke();
+        currentRows = Array.from(map.values()).sort((a, b) => b.count - a.count);
+        legendList.innerHTML = "";
+
+        for (const row of currentRows) {
+          const isSelected = activeBrush && activeBrush.code === row.code;
+          const item = document.createElement("div");
+          item.className = `legend-item ${isSelected ? "selected" : ""}`;
+          item.innerHTML = `
+            <div class="legend-left">
+              <span class="swatch" style="background:rgb(${row.rgb.join(",")})"></span>
+              <span class="code-tag">${row.code}</span>
+              <span>${row.name}</span>
+            </div>
+            <strong>${row.count}</strong>
+          `;
+          item.addEventListener("click", () => {
+            activeBrush = { code: row.code, name: row.name, rgb: row.rgb };
+            updateBrushUI();
+            setActiveTool("paint");
+            drawCanvasAndLegend();
+          });
+          legendList.appendChild(item);
         }
-        ctx.restore();
+
+        const mode = paletteModeSelect.value;
+        const modeLabel = mode === "perler" ? "Perler Approx." : "Generic";
+        const boardsX = Math.ceil(size / 29);
+        totalBeadsEl.textContent = `Total: ${activeBeads} beads · ${modeLabel} · ${boardsX}×${boardsX} boards`;
+
+        const hasImage = Boolean(loadedImage);
+        downloadPngBtn.disabled = !hasImage;
+        toolViewBtn.disabled = !hasImage;
+        toolPaintBtn.disabled = !hasImage;
+        toolEraseBtn.disabled = !hasImage;
+        undoBtn.disabled = undoStack.length === 0;
+        copyListBtn.disabled = currentRows.length === 0;
+        downloadCsvBtn.disabled = currentRows.length === 0;
+        downloadTxtBtn.disabled = currentRows.length === 0;
       }
 
-      currentRows = Array.from(map.values()).sort((a, b) => b.count - a.count);
-      legendList.innerHTML = "";
+      function renderPattern() {
+        if (!loadedImage) return;
 
-      for (const row of currentRows) {
-        const isSelected = activeBrush && activeBrush.code === row.code;
-        const item = document.createElement("div");
-        item.className = `legend-item ${isSelected ? "selected" : ""}`;
-        item.innerHTML = `
-          <div class="legend-left">
-            <span class="swatch" style="background:rgb(${row.rgb.join(",")})"></span>
-            <span class="code-tag">${row.code}</span>
-            <span>${row.name}</span>
-          </div>
-          <strong>${row.count}</strong>
-        `;
-        item.addEventListener("click", () => {
-          activeBrush = { code: row.code, name: row.name, rgb: row.rgb };
-          updateBrushUI();
-          setActiveTool("paint");
-          drawCanvasAndLegend();
-        });
-        legendList.appendChild(item);
+        const mode = paletteModeSelect.value;
+        const palette = PALETTES[mode] || PALETTES.generic;
+        if (!palette.some(c => c.code === activeBrush.code)) {
+          activeBrush = { ...palette[0] };
+        }
+        updateBrushUI();
+
+        const size = parseInt(gridSizeSelect.value, 10);
+        currentSize = size;
+        const ditherMode = ditherModeSelect.value;
+        const smoothRadius = parseInt(preSmoothInput.value, 10);
+        const brightness = parseInt(brightnessInput.value, 10);
+        const contrast = parseInt(contrastInput.value, 10);
+        const minFilter = parseInt(minBeadFilterInput.value, 10);
+        const bgMode = bgModeSelect.value;
+        const tolerance = parseInt(bgToleranceInput.value, 10);
+
+        smoothValEl.textContent = smoothRadius;
+        brightValEl.textContent = brightness;
+        contrastValEl.textContent = contrast;
+        minValEl.textContent = minFilter;
+        tolValEl.textContent = tolerance;
+
+        renderDiagnostics(currentDiag, size);
+
+        const temp = document.createElement("canvas");
+        temp.width = size;
+        temp.height = size;
+        const tctx = temp.getContext("2d");
+
+        const minSide = Math.min(loadedImage.width, loadedImage.height);
+        const sx = (loadedImage.width - minSide) / 2;
+        const sy = (loadedImage.height - minSide) / 2;
+        tctx.drawImage(loadedImage, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        const rawImg = tctx.getImageData(0, 0, size, size);
+        const removedMask = bgMode === "remove"
+          ? detectBackgroundMask(rawImg.data, size, size, tolerance)
+          : new Uint8Array(size * size);
+
+        const smoothed = boxSmoothRGBA(rawImg.data, size, size, smoothRadius);
+        const buf = new Float32Array(size * size * 3);
+
+        for (let i = 0, p = 0; i < smoothed.length; i += 4, p += 3) {
+          const [r, g, b] = applyToneAdjust(smoothed[i], smoothed[i + 1], smoothed[i + 2], brightness, contrast);
+          buf[p] = r; buf[p + 1] = g; buf[p + 2] = b;
+        }
+
+        gridSwatches = new Array(size * size).fill(null);
+        const rawCounts = new Map();
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const idx = y * size + x;
+            if (removedMask[idx] || rawImg.data[idx * 4 + 3] < 30) continue;
+
+            const p = idx * 3;
+            const r = Math.max(0, Math.min(255, buf[p]));
+            const g = Math.max(0, Math.min(255, buf[p + 1]));
+            const b = Math.max(0, Math.min(255, buf[p + 2]));
+            const swatch = nearestSwatch(r, g, b, palette);
+
+            gridSwatches[idx] = swatch;
+            rawCounts.set(swatch.code, (rawCounts.get(swatch.code) || 0) + 1);
+
+            if (ditherMode === "floyd") {
+              const er = r - swatch.rgb[0];
+              const eg = g - swatch.rgb[1];
+              const eb = b - swatch.rgb[2];
+              const spread = (nx, ny, w) => {
+                if (nx < 0 || ny < 0 || nx >= size || ny >= size) return;
+                const nIdx = ny * size + nx;
+                if (removedMask[nIdx]) return;
+                const np = nIdx * 3;
+                buf[np] += er * w; buf[np + 1] += eg * w; buf[np + 2] += eb * w;
+              };
+              spread(x + 1, y, 7 / 16);
+              spread(x - 1, y + 1, 3 / 16);
+              spread(x, y + 1, 5 / 16);
+              spread(x + 1, y + 1, 1 / 16);
+            }
+          }
+        }
+
+        if (minFilter > 0 && rawCounts.size > 1) {
+          const kept = palette.filter(c => (rawCounts.get(c.code) || 0) >= minFilter);
+          if (kept.length > 0) {
+            for (let i = 0; i < gridSwatches.length; i++) {
+              const cur = gridSwatches[i];
+              if (!cur) continue;
+              if ((rawCounts.get(cur.code) || 0) < minFilter) {
+                gridSwatches[i] = nearestSwatch(cur.rgb[0], cur.rgb[1], cur.rgb[2], kept);
+              }
+            }
+          }
+        }
+
+        undoStack = [];
+        placeholder.style.display = "none";
+        canvas.style.display = "block";
+        canvasMetaEl.style.display = "inline-block";
+        autoBalanceBtn.disabled = false;
+        drawCanvasAndLegend();
       }
 
-      const mode = paletteModeSelect.value;
-      const modeLabel = mode === "perler" ? "Perler Approx." : "Generic";
-      const boardsX = Math.ceil(size / 29);
-      totalBeadsEl.textContent = `Total: ${activeBeads} beads · ${modeLabel} · ${boardsX}×${boardsX} boards`;
-
-      const hasImage = Boolean(loadedImage);
-      downloadPngBtn.disabled = !hasImage;
-      toolViewBtn.disabled = !hasImage;
-      toolPaintBtn.disabled = !hasImage;
-      toolEraseBtn.disabled = !hasImage;
-      undoBtn.disabled = undoStack.length === 0;
-      copyListBtn.disabled = currentRows.length === 0;
-      downloadCsvBtn.disabled = currentRows.length === 0;
-      downloadTxtBtn.disabled = currentRows.length === 0;
-    }
-
-    function renderPattern() {
-      if (!loadedImage) return;
-
-      const mode = paletteModeSelect.value;
-      const palette = PALETTES[mode] || PALETTES.generic;
-      if (!palette.some(c => c.code === activeBrush.code)) {
-        activeBrush = palette[0];
+      function getCellCoords(evt) {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        const x = Math.floor(((evt.clientX - rect.left) * canvas.width / rect.width) / currentCell);
+        const y = Math.floor(((evt.clientY - rect.top) * canvas.height / rect.height) / currentCell);
+        if (x < 0 || y < 0 || x >= currentSize || y >= currentSize) return null;
+        return { x, y, idx: y * currentSize + x };
       }
-      updateBrushUI();
 
-      const size = parseInt(gridSizeSelect.value, 10);
-      currentSize = size;
-      const ditherMode = ditherModeSelect.value;
-      const smoothRadius = parseInt(preSmoothInput.value, 10);
-      const brightness = parseInt(brightnessInput.value, 10);
-      const contrast = parseInt(contrastInput.value, 10);
-      const minFilter = parseInt(minBeadFilterInput.value, 10);
-      const bgMode = bgModeSelect.value;
-      const tolerance = parseInt(bgToleranceInput.value, 10);
+      function applyToolAt(coord) {
+        if (!coord || activeTool === "view") return;
+        const prev = gridSwatches[coord.idx];
+        if (activeTool === "paint") {
+          if (prev && prev.code === activeBrush.code) return;
+          gridSwatches[coord.idx] = { ...activeBrush };
+        } else if (activeTool === "erase") {
+          if (!prev) return;
+          gridSwatches[coord.idx] = null;
+        }
+        drawCanvasAndLegend();
+      }
 
-      smoothValEl.textContent = smoothRadius;
-      brightValEl.textContent = brightness;
-      contrastValEl.textContent = contrast;
-      minValEl.textContent = minFilter;
-      tolValEl.textContent = tolerance;
+      canvas.addEventListener("pointerdown", (evt) => {
+        const coord = getCellCoords(evt);
+        if (!coord || activeTool === "view") return;
+        isPointerDown = true;
+        if (!strokeSnapshotTaken) {
+          undoStack.push(gridSwatches.map(s => (s ? { ...s } : null)));
+          if (undoStack.length > 30) undoStack.shift();
+          strokeSnapshotTaken = true;
+        }
+        applyToolAt(coord);
+      });
 
-      renderDiagnostics(currentDiag, size);
+      canvas.addEventListener("pointermove", (evt) => {
+        const coord = getCellCoords(evt);
+        if (!coord) return;
+        const cur = gridSwatches[coord.idx];
+        const boardX = Math.floor(coord.x / 29) + 1;
+        const boardY = Math.floor(coord.y / 29) + 1;
+        const label = cur ? `${cur.code} ${cur.name}` : "Empty";
+        canvasMetaEl.textContent = `(${coord.x + 1}, ${coord.y + 1}) · Board ${boardX},${boardY} · ${label}`;
+        if (isPointerDown) applyToolAt(coord);
+      });
 
-      const temp = document.createElement("canvas");
-      temp.width = size;
-      temp.height = size;
-      const tctx = temp.getContext("2d");
+      window.addEventListener("pointerup", () => {
+        isPointerDown = false;
+        strokeSnapshotTaken = false;
+      });
 
-      const minSide = Math.min(loadedImage.width, loadedImage.height);
-      const sx = (loadedImage.width - minSide) / 2;
-      const sy = (loadedImage.height - minSide) / 2;
-      tctx.drawImage(loadedImage, sx, sy, minSide, minSide, 0, 0, size, size);
+      undoBtn.addEventListener("click", () => {
+        if (undoStack.length === 0) return;
+        gridSwatches = undoStack.pop();
+        statusText.textContent = "Undid last touch-up.";
+        drawCanvasAndLegend();
+      });
 
-      const rawImg = tctx.getImageData(0, 0, size, size);
-      const removedMask = bgMode === "remove"
-        ? detectBackgroundMask(rawImg.data, size, size, tolerance)
-        : new Uint8Array(size * size);
+      toolViewBtn.addEventListener("click", () => setActiveTool("view"));
+      toolPaintBtn.addEventListener("click", () => setActiveTool("paint"));
+      toolEraseBtn.addEventListener("click", () => setActiveTool("erase"));
 
-      const smoothed = boxSmoothRGBA(rawImg.data, size, size, smoothRadius);
-      const buf = new Float32Array(size * size * 3);
+      function buildShoppingTxt() {
+        const modeLabel = paletteModeSelect.value === "perler" ? "Perler Reference (Approximate)" : "Generic Palette";
+        const diagSummary = currentDiag ? `${currentDiag.w}x${currentDiag.h} (${currentDiag.toneLabel})` : "N/A";
+        const header = [
+          "PhotoToBead Shopping List (APPROXIMATE MATCH)",
+          `Palette: ${modeLabel}`,
+          `Dithering: ${ditherModeSelect.value}`,
+          `Source Diag: ${diagSummary}`,
+          `Tone/Filter: B=${brightnessInput.value}, C=${contrastInput.value}, Smooth=${preSmoothInput.value}, Min>=${minBeadFilterInput.value}`,
+          "Note: Screen colors vary. Verify against physical bead swatch cards.",
+          "----------------------------------------"
+        ];
+        return [...header, ...currentRows.map(r => `${r.code}\t${r.name}\t${r.count}`)].join("\n");
+      }
 
-      for (let i = 0, p = 0; i < smoothed.length; i += 4, p += 3) {
-        const [r, g, b] = applyToneAdjust(smoothed[i], smoothed[i + 1], smoothed[i + 2], brightness, contrast);
-        buf[p] = r; buf[p + 1] = g; buf[p + 2] = b;
+      function buildShoppingCsv() {
+        const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+        const rows = [
+          ["Code", "Color", "Count", "PaletteMode", "Dithering", "MatchType"],
+          ...currentRows.map(r => [r.code, r.name, r.count, paletteModeSelect.value, ditherModeSelect.value, "Approximate"])
+        ];
+        return rows.map(r => r.map(esc).join(",")).join("\n");
+      }
+
+      function triggerDownload(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename; a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function loadFileIntoImage(file) {
+        statusText.textContent = `Loading ${file.name}...`;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          loadedImage = img;
+          currentDiag = analyzeImage(img);
+          statusText.textContent = `Loaded ${file.name} (${img.naturalWidth}×${img.naturalHeight}).`;
+          renderPattern();
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          statusText.textContent = "Failed to decode image. Try another JPG/PNG file.";
+        };
+        img.src = url;
+      }
+
+      imageInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        loadFileIntoImage(file);
+        e.target.value = "";
+      });
+
+      autoBalanceBtn.addEventListener("click", () => {
+        if (!currentDiag) return;
+        brightnessInput.value = currentDiag.recBrightness;
+        contrastInput.value = currentDiag.recContrast;
+        statusText.textContent = `Applied Auto-Balance (B=${currentDiag.recBrightness}, C=${currentDiag.recContrast}).`;
+        renderPattern();
+      });
+
+      [paletteModeSelect, gridSizeSelect, ditherModeSelect, bgModeSelect].forEach(el =>
+        el.addEventListener("change", renderPattern)
+      );
+      showGridSelect.addEventListener("change", drawCanvasAndLegend);
+
+      [preSmoothInput, brightnessInput, contrastInput, minBeadFilterInput, bgToleranceInput].forEach(el =>
+        el.addEventListener("input", renderPattern)
+      );
+
+      resetAdjustBtn.addEventListener("click", () => {
+        ditherModeSelect.value = "floyd";
+        preSmoothInput.value = 1;
+        brightnessInput.value = 0;
+        contrastInput.value = 0;
+        minBeadFilterInput.value = 5;
+        bgToleranceInput.value = 36;
+        statusText.textContent = "Reset sliders to default.";
+        renderPattern();
+      });
+
+      copyListBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(buildShoppingTxt());
+          statusText.textContent = "Copied shopping list to clipboard.";
+        } catch {
+          statusText.textContent = "Copy blocked by browser; use Export TXT.";
+        }
+      });
+
+      downloadCsvBtn.addEventListener("click", () => {
+        triggerDownload(buildShoppingCsv(), "phototobead-shopping-list.csv", "text/csv;charset=utf-8;");
+        statusText.textContent = "Downloaded CSV shopping list.";
+      });
+
+      downloadTxtBtn.addEventListener("click", () => {
+        triggerDownload(buildShoppingTxt(), "phototobead-shopping-list.txt", "text/plain;charset=utf-8;");
+        statusText.textContent = "Downloaded TXT shopping list.";
+      });
+
+      downloadPngBtn.addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.download = "phototobead-pattern.png";
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+      });
+
+      toggleProDemoBtn.addEventListener("click", () => {
+        proDemoUnlocked = !proDemoUnlocked;
+        toggleProDemoBtn.textContent = proDemoUnlocked
+          ? "Demo Unlocked: Ready for Checkout Link"
+          : "Preview Unlocked Mode (Demo)";
+        statusText.textContent = proDemoUnlocked
+          ? "Pro UI preview active (no real payment processed)."
+          : "";
+      });
+    });
+  </script>
+</body>
+</html>
