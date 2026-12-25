@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo to Bead — Free Photo to Fuse Bead Pattern Generator</title>
+  <meta name="description" content="Convert any photo into a fuse bead pattern with grid lines and bead color counts. Free, instant, and works right in your browser." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: end;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+    .control-group label {
+      font-weight: 600;
+      color: var(--text);
+    }
+    input[type="file"], select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.9rem;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    button.secondary:hover { background: #cbd5e1; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 20px;
+    }
+    @media (max-width: 768px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .canvas-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 320px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 16px;
+      overflow: auto;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .placeholder {
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-align: center;
+    }
+    .legend-list {
+      max-height: 460px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Photo to Bead</h1>
+      <p>Free Photo to Fuse Bead Pattern Generator — Instant Grid & Bead Count</p>
+    </header>
+
+    <section class="panel">
+      <div class="controls">
+        <div class="control-group">
+          <label for="imageInput">1. Upload Photo</label>
+          <input type="file" id="imageInput" accept="image/*" />
+        </div>
+
+        <div class="control-group">
+          <label for="gridSize">2. Bead Board Size</label>
+          <select id="gridSize">
+            <option value="29">29 × 29 (1 Standard Pegboard)</option>
+            <option value="40">40 × 40 (Medium)</option>
+            <option value="58">58 × 58 (2×2 Pegboards)</option>
+            <option value="80">80 × 80 (Large)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="showGrid">3. Grid Lines</label>
+          <select id="showGrid">
+            <option value="yes">Show Grid</option>
+            <option value="no">Hide Grid</option>
+          </select>
+        </div>
+
+        <button id="downloadBtn" disabled>Download Pattern PNG</button>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="panel canvas-wrap">
+        <p id="placeholder" class="placeholder">Upload a photo above to generate your fuse bead pattern.</p>
+        <canvas id="patternCanvas" style="display:none;"></canvas>
+      </div>
+
+      <aside class="panel">
+        <h3 style="margin:0 0 4px;">Bead Color Count</h3>
+        <div id="totalBeads" style="font-size:0.85rem;color:#64748b;">Total: 0 beads</div>
+        <div id="legendList" class="legend-list"></div>
+      </aside>
+    </section>
+
+    <footer>
+      100% Free &amp; Private — All images are processed locally in your browser.
+    </footer>
+  </div>
+
+  <script>
+    // Curated 24-color fuse bead palette
+    const PALETTE = [
+      { name: "White", rgb: [255, 255, 255] },
+      { name: "Black", rgb: [24, 24, 27] },
+      { name: "Light Gray", rgb: [180, 185, 194] },
+      { name: "Dark Gray", rgb: [92, 98, 108] },
+      { name: "Red", rgb: [220, 38, 38] },
+      { name: "Crimson", rgb: [153, 27, 27] },
+      { name: "Pink", rgb: [244, 114, 182] },
+      { name: "Light Pink", rgb: [251, 207, 232] },
+      { name: "Orange", rgb: [249, 115, 22] },
+      { name: "Peach", rgb: [253, 186, 116] },
+      { name: "Skin Tone", rgb: [245, 208, 178] },
+      { name: "Yellow", rgb: [250, 204, 21] },
+      { name: "Cream", rgb: [254, 243, 199] },
+      { name: "Lime Green", rgb: [132, 204, 22] },
+      { name: "Green", rgb: [22, 163, 74] },
+      { name: "Dark Green", rgb: [20, 83, 45] },
+      { name: "Mint", rgb: [110, 231, 183] },
+      { name: "Sky Blue", rgb: [56, 189, 248] },
+      { name: "Blue", rgb: [37, 99, 235] },
+      { name: "Navy", rgb: [30, 58, 138] },
+      { name: "Purple", rgb: [147, 51, 234] },
+      { name: "Lavender", rgb: [196, 181, 253] },
+      { name: "Light Brown", rgb: [180, 120, 72] },
+      { name: "Brown", rgb: [113, 63, 18] }
+    ];
+
+    const imageInput = document.getElementById("imageInput");
+    const gridSizeSelect = document.getElementById("gridSize");
+    const showGridSelect = document.getElementById("showGrid");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const canvas = document.getElementById("patternCanvas");
+    const ctx = canvas.getContext("2d");
+    const placeholder = document.getElementById("placeholder");
+    const legendList = document.getElementById("legendList");
+    const totalBeadsEl = document.getElementById("totalBeads");
+
+    let loadedImage = null;
+
+    function nearestColor(r, g, b) {
+      let best = PALETTE[0];
+      let minDist = Infinity;
+      for (const c of PALETTE) {
+        const dr = r - c.rgb[0];
+        const dg = g - c.rgb[1];
+        const db = b - c.rgb[2];
+        const d = dr * dr + dg * dg + db * db;
+        if (d < minDist) {
+          minDist = d;
+          best = c;
+        }
+      }
+      return best;
+    }
+
+    function renderPattern() {
+      if (!loadedImage) return;
+
+      const size = parseInt(gridSizeSelect.value, 10);
+      const showGrid = showGridSelect.value === "yes";
+
+      // Downsample image into a temporary canvas
+      const temp = document.createElement("canvas");
+      temp.width = size;
+      temp.height = size;
+      const tctx = temp.getContext("2d");
+
+      // Center-crop to square so beads stay even
+      const minSide = Math.min(loadedImage.width, loadedImage.height);
+      const sx = (loadedImage.width - minSide) / 2;
+      const sy = (loadedImage.height - minSide) / 2;
+      tctx.drawImage(loadedImage, sx, sy, minSide, minSide, 0, 0, size, size);
+
+      const imgData = tctx.getImageData(0, 0, size, size).data;
+
+      const cell = size <= 40 ? 16 : size <= 58 ? 12 : 9;
+      canvas.width = size * cell;
+      canvas.height = size * cell;
+
+      const counts = {};
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const i = (y * size + x) * 4;
+          const matched = nearestColor(imgData[i], imgData[i + 1], imgData[i + 2]);
+          const [r, g, b] = matched.rgb;
+
+          counts[matched.name] = (counts[matched.name] || 0) + 1;
+
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillRect(x * cell, y * cell, cell, cell);
+
+          if (showGrid) {
+            ctx.strokeStyle = "rgba(0,0,0,0.18)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x * cell, y * cell, cell, cell);
+          }
+        }
+      }
+
+      // Draw thicker lines every 5 beads for easier counting
+      if (showGrid) {
+        ctx.strokeStyle = "rgba(0,0,0,0.45)";
+        ctx.lineWidth = 1.5;
+        for (let k = 0; k <= size; k += 5) {
+          ctx.beginPath();
+          ctx.moveTo(k * cell, 0);
+          ctx.lineTo(k * cell, canvas.height);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(0, k * cell);
+          ctx.lineTo(canvas.width, k * cell);
+          ctx.stroke();
+        }
+      }
+
+      // Update legend
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      legendList.innerHTML = "";
+      let total = 0;
+
+      for (const [name, count] of sorted) {
+        total += count;
+        const c = PALETTE.find(p => p.name === name);
+        const item = document.createElement("div");
+        item.className = "legend-item";
+        item.innerHTML = `
+          <div class="legend-left">
+            <span class="swatch" style="background:rgb(${c.rgb.join(",")})"></span>
+            <span>${name}</span>
+          </div>
+          <strong>${count}</strong>
+        `;
+        legendList.appendChild(item);
+      }
+
+      totalBeadsEl.textContent = `Total: ${total} beads (${size}×${size})`;
+      placeholder.style.display = "none";
+      canvas.style.display = "block";
+      downloadBtn.disabled = false;
+    }
+
+    imageInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImage = img;
+          renderPattern();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    gridSizeSelect.addEventListener("change", renderPattern);
+    showGridSelect.addEventListener("change", renderPattern);
+
+    downloadBtn.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "phototobead-pattern.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+  </script>
+</body>
+</html>
