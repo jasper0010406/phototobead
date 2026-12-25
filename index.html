@@ -5,6 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Photo to Bead — Free Photo to Fuse Bead Pattern Generator</title>
   <meta name="description" content="Convert any photo into a fuse bead pattern with dithering, 29x29 board guides, paint/erase touch-ups, photo diagnostics, approximate Perler/generic palettes, and CSV/TXT export." />
+  <link rel="canonical" href="https://phototobead.com/" />
+
+  <!-- Google tag (gtag.js) - GA4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2VX352SV68"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-2VX352SV68');
+  </script>
+
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-5F9FP3HN');</script>
+  <!-- End Google Tag Manager -->
+
   <style>
     :root {
       --bg: #f8fafc;
@@ -288,6 +307,11 @@
   </style>
 </head>
 <body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5F9FP3HN"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
   <div class="container">
     <header>
       <h1>Photo to Bead</h1>
@@ -435,6 +459,16 @@
 
   <script>
     window.addEventListener("DOMContentLoaded", () => {
+      function trackEvent(name, params = {}) {
+        try {
+          if (typeof gtag === "function") {
+            gtag("event", name, params);
+          }
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ event: name, ...params });
+        } catch {}
+      }
+
       const PALETTES = {
         perler: [
           { code: "P01", name: "White", rgb: [248, 248, 248] },
@@ -546,6 +580,7 @@
       let activeBrush = { ...PALETTES.perler[0] };
       let isPointerDown = false;
       let strokeSnapshotTaken = false;
+      let eraseTrackedInStroke = false;
       let proDemoUnlocked = false;
 
       function clampByte(v) {
@@ -861,259 +896,3 @@
         const sx = (loadedImage.width - minSide) / 2;
         const sy = (loadedImage.height - minSide) / 2;
         tctx.drawImage(loadedImage, sx, sy, minSide, minSide, 0, 0, size, size);
-
-        const rawImg = tctx.getImageData(0, 0, size, size);
-        const removedMask = bgMode === "remove"
-          ? detectBackgroundMask(rawImg.data, size, size, tolerance)
-          : new Uint8Array(size * size);
-
-        const smoothed = boxSmoothRGBA(rawImg.data, size, size, smoothRadius);
-        const buf = new Float32Array(size * size * 3);
-
-        for (let i = 0, p = 0; i < smoothed.length; i += 4, p += 3) {
-          const [r, g, b] = applyToneAdjust(smoothed[i], smoothed[i + 1], smoothed[i + 2], brightness, contrast);
-          buf[p] = r; buf[p + 1] = g; buf[p + 2] = b;
-        }
-
-        gridSwatches = new Array(size * size).fill(null);
-        const rawCounts = new Map();
-
-        for (let y = 0; y < size; y++) {
-          for (let x = 0; x < size; x++) {
-            const idx = y * size + x;
-            if (removedMask[idx] || rawImg.data[idx * 4 + 3] < 30) continue;
-
-            const p = idx * 3;
-            const r = Math.max(0, Math.min(255, buf[p]));
-            const g = Math.max(0, Math.min(255, buf[p + 1]));
-            const b = Math.max(0, Math.min(255, buf[p + 2]));
-            const swatch = nearestSwatch(r, g, b, palette);
-
-            gridSwatches[idx] = swatch;
-            rawCounts.set(swatch.code, (rawCounts.get(swatch.code) || 0) + 1);
-
-            if (ditherMode === "floyd") {
-              const er = r - swatch.rgb[0];
-              const eg = g - swatch.rgb[1];
-              const eb = b - swatch.rgb[2];
-              const spread = (nx, ny, w) => {
-                if (nx < 0 || ny < 0 || nx >= size || ny >= size) return;
-                const nIdx = ny * size + nx;
-                if (removedMask[nIdx]) return;
-                const np = nIdx * 3;
-                buf[np] += er * w; buf[np + 1] += eg * w; buf[np + 2] += eb * w;
-              };
-              spread(x + 1, y, 7 / 16);
-              spread(x - 1, y + 1, 3 / 16);
-              spread(x, y + 1, 5 / 16);
-              spread(x + 1, y + 1, 1 / 16);
-            }
-          }
-        }
-
-        if (minFilter > 0 && rawCounts.size > 1) {
-          const kept = palette.filter(c => (rawCounts.get(c.code) || 0) >= minFilter);
-          if (kept.length > 0) {
-            for (let i = 0; i < gridSwatches.length; i++) {
-              const cur = gridSwatches[i];
-              if (!cur) continue;
-              if ((rawCounts.get(cur.code) || 0) < minFilter) {
-                gridSwatches[i] = nearestSwatch(cur.rgb[0], cur.rgb[1], cur.rgb[2], kept);
-              }
-            }
-          }
-        }
-
-        undoStack = [];
-        placeholder.style.display = "none";
-        canvas.style.display = "block";
-        canvasMetaEl.style.display = "inline-block";
-        autoBalanceBtn.disabled = false;
-        drawCanvasAndLegend();
-      }
-
-      function getCellCoords(evt) {
-        const rect = canvas.getBoundingClientRect();
-        if (!rect.width || !rect.height) return null;
-        const x = Math.floor(((evt.clientX - rect.left) * canvas.width / rect.width) / currentCell);
-        const y = Math.floor(((evt.clientY - rect.top) * canvas.height / rect.height) / currentCell);
-        if (x < 0 || y < 0 || x >= currentSize || y >= currentSize) return null;
-        return { x, y, idx: y * currentSize + x };
-      }
-
-      function applyToolAt(coord) {
-        if (!coord || activeTool === "view") return;
-        const prev = gridSwatches[coord.idx];
-        if (activeTool === "paint") {
-          if (prev && prev.code === activeBrush.code) return;
-          gridSwatches[coord.idx] = { ...activeBrush };
-        } else if (activeTool === "erase") {
-          if (!prev) return;
-          gridSwatches[coord.idx] = null;
-        }
-        drawCanvasAndLegend();
-      }
-
-      canvas.addEventListener("pointerdown", (evt) => {
-        const coord = getCellCoords(evt);
-        if (!coord || activeTool === "view") return;
-        isPointerDown = true;
-        if (!strokeSnapshotTaken) {
-          undoStack.push(gridSwatches.map(s => (s ? { ...s } : null)));
-          if (undoStack.length > 30) undoStack.shift();
-          strokeSnapshotTaken = true;
-        }
-        applyToolAt(coord);
-      });
-
-      canvas.addEventListener("pointermove", (evt) => {
-        const coord = getCellCoords(evt);
-        if (!coord) return;
-        const cur = gridSwatches[coord.idx];
-        const boardX = Math.floor(coord.x / 29) + 1;
-        const boardY = Math.floor(coord.y / 29) + 1;
-        const label = cur ? `${cur.code} ${cur.name}` : "Empty";
-        canvasMetaEl.textContent = `(${coord.x + 1}, ${coord.y + 1}) · Board ${boardX},${boardY} · ${label}`;
-        if (isPointerDown) applyToolAt(coord);
-      });
-
-      window.addEventListener("pointerup", () => {
-        isPointerDown = false;
-        strokeSnapshotTaken = false;
-      });
-
-      undoBtn.addEventListener("click", () => {
-        if (undoStack.length === 0) return;
-        gridSwatches = undoStack.pop();
-        statusText.textContent = "Undid last touch-up.";
-        drawCanvasAndLegend();
-      });
-
-      toolViewBtn.addEventListener("click", () => setActiveTool("view"));
-      toolPaintBtn.addEventListener("click", () => setActiveTool("paint"));
-      toolEraseBtn.addEventListener("click", () => setActiveTool("erase"));
-
-      function buildShoppingTxt() {
-        const modeLabel = paletteModeSelect.value === "perler" ? "Perler Reference (Approximate)" : "Generic Palette";
-        const diagSummary = currentDiag ? `${currentDiag.w}x${currentDiag.h} (${currentDiag.toneLabel})` : "N/A";
-        const header = [
-          "PhotoToBead Shopping List (APPROXIMATE MATCH)",
-          `Palette: ${modeLabel}`,
-          `Dithering: ${ditherModeSelect.value}`,
-          `Source Diag: ${diagSummary}`,
-          `Tone/Filter: B=${brightnessInput.value}, C=${contrastInput.value}, Smooth=${preSmoothInput.value}, Min>=${minBeadFilterInput.value}`,
-          "Note: Screen colors vary. Verify against physical bead swatch cards.",
-          "----------------------------------------"
-        ];
-        return [...header, ...currentRows.map(r => `${r.code}\t${r.name}\t${r.count}`)].join("\n");
-      }
-
-      function buildShoppingCsv() {
-        const esc = v => `"${String(v).replace(/"/g, '""')}"`;
-        const rows = [
-          ["Code", "Color", "Count", "PaletteMode", "Dithering", "MatchType"],
-          ...currentRows.map(r => [r.code, r.name, r.count, paletteModeSelect.value, ditherModeSelect.value, "Approximate"])
-        ];
-        return rows.map(r => r.map(esc).join(",")).join("\n");
-      }
-
-      function triggerDownload(content, filename, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = filename; a.click();
-        URL.revokeObjectURL(url);
-      }
-
-      function loadFileIntoImage(file) {
-        statusText.textContent = `Loading ${file.name}...`;
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          loadedImage = img;
-          currentDiag = analyzeImage(img);
-          statusText.textContent = `Loaded ${file.name} (${img.naturalWidth}×${img.naturalHeight}).`;
-          renderPattern();
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          statusText.textContent = "Failed to decode image. Try another JPG/PNG file.";
-        };
-        img.src = url;
-      }
-
-      imageInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        loadFileIntoImage(file);
-        e.target.value = "";
-      });
-
-      autoBalanceBtn.addEventListener("click", () => {
-        if (!currentDiag) return;
-        brightnessInput.value = currentDiag.recBrightness;
-        contrastInput.value = currentDiag.recContrast;
-        statusText.textContent = `Applied Auto-Balance (B=${currentDiag.recBrightness}, C=${currentDiag.recContrast}).`;
-        renderPattern();
-      });
-
-      [paletteModeSelect, gridSizeSelect, ditherModeSelect, bgModeSelect].forEach(el =>
-        el.addEventListener("change", renderPattern)
-      );
-      showGridSelect.addEventListener("change", drawCanvasAndLegend);
-
-      [preSmoothInput, brightnessInput, contrastInput, minBeadFilterInput, bgToleranceInput].forEach(el =>
-        el.addEventListener("input", renderPattern)
-      );
-
-      resetAdjustBtn.addEventListener("click", () => {
-        ditherModeSelect.value = "floyd";
-        preSmoothInput.value = 1;
-        brightnessInput.value = 0;
-        contrastInput.value = 0;
-        minBeadFilterInput.value = 5;
-        bgToleranceInput.value = 36;
-        statusText.textContent = "Reset sliders to default.";
-        renderPattern();
-      });
-
-      copyListBtn.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(buildShoppingTxt());
-          statusText.textContent = "Copied shopping list to clipboard.";
-        } catch {
-          statusText.textContent = "Copy blocked by browser; use Export TXT.";
-        }
-      });
-
-      downloadCsvBtn.addEventListener("click", () => {
-        triggerDownload(buildShoppingCsv(), "phototobead-shopping-list.csv", "text/csv;charset=utf-8;");
-        statusText.textContent = "Downloaded CSV shopping list.";
-      });
-
-      downloadTxtBtn.addEventListener("click", () => {
-        triggerDownload(buildShoppingTxt(), "phototobead-shopping-list.txt", "text/plain;charset=utf-8;");
-        statusText.textContent = "Downloaded TXT shopping list.";
-      });
-
-      downloadPngBtn.addEventListener("click", () => {
-        const a = document.createElement("a");
-        a.download = "phototobead-pattern.png";
-        a.href = canvas.toDataURL("image/png");
-        a.click();
-      });
-
-      toggleProDemoBtn.addEventListener("click", () => {
-        proDemoUnlocked = !proDemoUnlocked;
-        toggleProDemoBtn.textContent = proDemoUnlocked
-          ? "Demo Unlocked: Ready for Checkout Link"
-          : "Preview Unlocked Mode (Demo)";
-        statusText.textContent = proDemoUnlocked
-          ? "Pro UI preview active (no real payment processed)."
-          : "";
-      });
-    });
-  </script>
-</body>
-</html>
