@@ -349,10 +349,10 @@
 
         <div class="control-group">
           <label for="ditherMode">Dithering</label>
-          <select id="ditherMode">
-            <option value="none">None (Clean Blocks)</option>
-            <option value="floyd" selected>Floyd–Steinberg</option>
-          </select>
+         <select id="ditherMode">
+  <option value="none" selected>None (Clean Blocks)</option>
+  <option value="floyd">Floyd–Steinberg</option>
+</select>
         </div>
 
         <div class="control-group">
@@ -377,9 +377,9 @@
 
         <div class="control-group">
           <label for="bgMode">4. Background</label>
-          <select id="bgMode">
-            <option value="remove" selected>Auto Remove Edge BG</option>
-            <option value="keep">Keep Original BG</option>
+         <select id="bgMode">
+            <option value="keep" selected>Keep Original BG</option>
+            <option value="remove">Auto Remove Edge BG</option>
           </select>
         </div>
 
@@ -982,7 +982,34 @@
               }
             }
             if (comp.length < minFilter) {
-              for (const idx of comp) swatches[idx] = null;
+              const neighborVotes = new Map();
+              for (const idx of comp) {
+                const x = idx % size;
+                const y = (idx - x) / size;
+                for (let dy = -1; dy <= 1; dy++) {
+                  for (let dx = -1; dx <= 1; dx++) {
+                    if (dx === 0 && dy === 0) continue;
+                    const nx = x + dx;
+                    const ny = y + dy;
+                    if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
+                    const nb = swatches[ny * size + nx];
+                    if (!nb || nb.code === code) continue;
+                    const key = `${nb.code}|${nb.name}`;
+                    const entry = neighborVotes.get(key) || { swatch: nb, count: 0 };
+                    entry.count += 1;
+                    neighborVotes.set(key, entry);
+                  }
+                }
+              }
+              let replacement = null;
+              for (const entry of neighborVotes.values()) {
+                if (!replacement || entry.count > replacement.count) replacement = entry;
+              }
+              for (const idx of comp) {
+                swatches[idx] = replacement
+                  ? { code: replacement.swatch.code, name: replacement.swatch.name, rgb: [...replacement.swatch.rgb] }
+                  : null;
+              }
             }
           }
         }
