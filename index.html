@@ -450,18 +450,18 @@
           <button id="toggleProDemoBtn" class="pro-btn" type="button">Preview Unlocked Mode (Demo)</button>
         </div>
       </aside>
+    </section><section class="panel" style="margin-top:24px;">
+      <h2 style="margin:0 0 8px;font-size:1.15rem;">Popular Animal Bead Patterns</h2>
+      <p style="margin:0 0 14px;color:#64748b;font-size:0.9rem;">Start with a subject-specific guide for board sizing, background removal, and speckle cleanup.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
+        <a href="/cat-bead-pattern/" style="display:block;text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;"><strong>Cat Bead Pattern</strong><br><span style="font-size:0.82rem;color:#64748b;">48×48 / 58×58 tips</span></a>
+        <a href="/dog-bead-pattern/" style="display:block;text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;"><strong>Dog Bead Pattern</strong><br><span style="font-size:0.82rem;color:#64748b;">Fur contrast &amp; layout</span></a>
+        <a href="/turtle-bead-pattern/" style="display:block;text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;"><strong>Turtle Bead Pattern</strong><br><span style="font-size:0.82rem;color:#64748b;">Shell &amp; low-noise tips</span></a>
+        <a href="/bird-bead-pattern/" style="display:block;text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;"><strong>Bird Bead Pattern</strong><br><span style="font-size:0.82rem;color:#64748b;">Feather color cleanup</span></a>
+        <a href="/snake-bead-pattern/" style="display:block;text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;"><strong>Snake Bead Pattern</strong><br><span style="font-size:0.82rem;color:#64748b;">Long shape &amp; touch-ups</span></a>
+      </div>
     </section>
-<section class="panel" style="margin-top:24px;">
-   <h2 style="margin:0 0 8px;font-size:1.15rem;">Popular Animal Bead Patterns</h2>
-   <p style="margin:0 0 14px;color:#64748b;font-size:0.9rem;">Start with a subject-specific guide for board sizing, background removal, and speckle cleanup.</p>
-   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
-     <a href="/cat-bead-pattern/" style="display:block;text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;"><strong>Cat Bead Pattern</strong><br><span style="font-size:0.82rem;color:#64748b;">48×48 / 58×58 tips</span></a>
-     <a href="/dog-bead-pattern/" style="display:block;text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;"><strong>Dog Bead Pattern</strong><br><span style="font-size:0.82rem;color:#64748b;">Fur contrast &amp; layout</span></a>
-     <a href="/turtle-bead-pattern/" style="display:block;text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;"><strong>Turtle Bead Pattern</strong><br><span style="font-size:0.82rem;color:#64748b;">Shell &amp; low-noise tips</span></a>
-     <a href="/bird-bead-pattern/" style="display:block;text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;"><strong>Bird Bead Pattern</strong><br><span style="font-size:0.82rem;color:#64748b;">Feather color cleanup</span></a>
-     <a href="/snake-bead-pattern/" style="display:block;text-decoration:none;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;"><strong>Snake Bead Pattern</strong><br><span style="font-size:0.82rem;color:#64748b;">Long shape &amp; touch-ups</span></a>
-   </div>
- </section>
+
     <footer>
       Approximate RGB matching only · Verify with physical swatch cards · Local browser processing.
     </footer>
@@ -905,4 +905,246 @@
         const minSide = Math.min(loadedImage.width, loadedImage.height);
         const sx = (loadedImage.width - minSide) / 2;
         const sy = (loadedImage.height - minSide) / 2;
-        tctx.drawImage(loadedImage, sx, sy, minSide, minSide, 0, 0, size, size);
+        tctx.drawImage(loadedImage, sx, sy, minSide, minSide, 0, 0, size, size);let imageData = tctx.getImageData(0, 0, size, size);
+        let data = imageData.data;
+
+        if (smoothRadius > 0) {
+          data = boxSmoothRGBA(data, size, size, smoothRadius);
+        }
+
+        const bgMask = bgMode === "remove"
+          ? detectBackgroundMask(data, size, size, tolerance)
+          : null;
+
+        const work = new Float32Array(size * size * 3);
+        const alpha = new Uint8Array(size * size);
+        for (let i = 0; i < size * size; i++) {
+          const p = i * 4;
+          alpha[i] = (bgMask && bgMask[i]) ? 0 : data[p + 3];
+          const [r, g, b] = applyToneAdjust(data[p], data[p + 1], data[p + 2], brightness, contrast);
+          work[i * 3] = r;
+          work[i * 3 + 1] = g;
+          work[i * 3 + 2] = b;
+        }
+
+        const swatches = new Array(size * size).fill(null);
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const idx = y * size + x;
+            if (alpha[idx] < 30) continue;
+
+            const r = clampByte(work[idx * 3]);
+            const g = clampByte(work[idx * 3 + 1]);
+            const b = clampByte(work[idx * 3 + 2]);
+            const match = nearestSwatch(r, g, b, palette);
+            swatches[idx] = { code: match.code, name: match.name, rgb: [...match.rgb] };
+
+            if (ditherMode === "floyd") {
+              const er = work[idx * 3] - match.rgb[0];
+              const eg = work[idx * 3 + 1] - match.rgb[1];
+              const eb = work[idx * 3 + 2] - match.rgb[2];
+              const distribute = (nx, ny, factor) => {
+                if (nx < 0 || nx >= size || ny < 0 || ny >= size) return;
+                const nIdx = ny * size + nx;
+                if (alpha[nIdx] < 30) return;
+                work[nIdx * 3] += er * factor;
+                work[nIdx * 3 + 1] += eg * factor;
+                work[nIdx * 3 + 2] += eb * factor;
+              };
+              distribute(x + 1, y, 7 / 16);
+              distribute(x - 1, y + 1, 3 / 16);
+              distribute(x, y + 1, 5 / 16);
+              distribute(x + 1, y + 1, 1 / 16);
+            }
+          }
+        }
+
+        if (minFilter > 0) {
+          const visited = new Uint8Array(size * size);
+          for (let i = 0; i < size * size; i++) {
+            if (!swatches[i] || visited[i]) continue;
+            const code = swatches[i].code;
+            const queue = [i];
+            const comp = [i];
+            visited[i] = 1;
+            let head = 0;
+            while (head < queue.length) {
+              const cur = queue[head++];
+              const cx = cur % size;
+              const cy = (cur - cx) / size;
+              for (const [nx, ny] of [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]]) {
+                if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
+                const nIdx = ny * size + nx;
+                if (visited[nIdx] || !swatches[nIdx] || swatches[nIdx].code !== code) continue;
+                visited[nIdx] = 1;
+                queue.push(nIdx);
+                comp.push(nIdx);
+              }
+            }
+            if (comp.length < minFilter) {
+              for (const idx of comp) swatches[idx] = null;
+            }
+          }
+        }
+
+        gridSwatches = swatches;
+        undoStack = [];
+        placeholder.style.display = "none";
+        canvas.style.display = "block";
+        canvasMetaEl.style.display = "block";
+        drawCanvasAndLegend();
+      }
+
+      imageInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          loadedImage = img;
+          currentDiag = analyzeImage(img);
+          autoBalanceBtn.disabled = false;
+          renderDiagnostics(currentDiag, parseInt(gridSizeSelect.value, 10));
+          renderPattern();
+          trackEvent("upload_photo", { file_type: file.type || "unknown" });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          statusText.textContent = "Failed to load image. Try another JPG/PNG.";
+        };
+        img.src = url;
+      });
+
+      [
+        paletteModeSelect, gridSizeSelect, ditherModeSelect,
+        preSmoothInput, brightnessInput, contrastInput,
+        minBeadFilterInput, bgModeSelect, bgToleranceInput, showGridSelect
+      ].forEach((el) => {
+        el.addEventListener("input", renderPattern);
+        el.addEventListener("change", renderPattern);
+      });
+
+      autoBalanceBtn.addEventListener("click", () => {
+        if (!currentDiag) return;
+        brightnessInput.value = currentDiag.recBrightness;
+        contrastInput.value = currentDiag.recContrast;
+        renderPattern();
+        trackEvent("apply_autobalance");
+      });
+
+      resetAdjustBtn.addEventListener("click", () => {
+        preSmoothInput.value = 1;
+        brightnessInput.value = 0;
+        contrastInput.value = 0;
+        minBeadFilterInput.value = 5;
+        bgToleranceInput.value = 36;
+        renderPattern();
+      });
+
+      toolViewBtn.addEventListener("click", () => setActiveTool("view"));
+      toolPaintBtn.addEventListener("click", () => setActiveTool("paint"));
+      toolEraseBtn.addEventListener("click", () => setActiveTool("erase"));
+
+      function getCellCoords(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.floor(((evt.clientX - rect.left) / rect.width) * currentSize);
+        const y = Math.floor(((evt.clientY - rect.top) / rect.height) * currentSize);
+        if (x < 0 || y < 0 || x >= currentSize || y >= currentSize) return null;
+        return { x, y };
+      }
+
+      function applyToolAt(evt) {
+        if (activeTool === "view" || !gridSwatches.length) return;
+        const pos = getCellCoords(evt);
+        if (!pos) return;
+        if (!strokeSnapshotTaken) {
+          undoStack.push(gridSwatches.map(s => s ? { code: s.code, name: s.name, rgb: [...s.rgb] } : null));
+          strokeSnapshotTaken = true;
+        }
+        const idx = pos.y * currentSize + pos.x;
+        if (activeTool === "paint") {
+          gridSwatches[idx] = { code: activeBrush.code, name: activeBrush.name, rgb: [...activeBrush.rgb] };
+        } else if (activeTool === "erase") {
+          gridSwatches[idx] = null;
+          if (!eraseTrackedInStroke) {
+            trackEvent("erase_bead");
+            eraseTrackedInStroke = true;
+          }
+        }
+        drawCanvasAndLegend();
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        isPointerDown = true;
+        strokeSnapshotTaken = false;
+        eraseTrackedInStroke = false;
+        applyToolAt(e);
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (isPointerDown) applyToolAt(e);
+      });
+      window.addEventListener("pointerup", () => {
+        isPointerDown = false;
+        strokeSnapshotTaken = false;
+      });
+
+      undoBtn.addEventListener("click", () => {
+        if (!undoStack.length) return;
+        gridSwatches = undoStack.pop();
+        drawCanvasAndLegend();
+      });
+
+      function triggerDownload(href, filename, format) {
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = filename;
+        a.click();
+        statusText.textContent = `Exported ${filename}`;
+        trackEvent("export_pattern", { format });
+      }
+
+      downloadPngBtn.addEventListener("click", () => {
+        triggerDownload(canvas.toDataURL("image/png"), "bead-pattern.png", "png");
+      });
+
+      copyListBtn.addEventListener("click", async () => {
+        const text = currentRows.map(r => `${r.code} ${r.name}: ${r.count}`).join("\n");
+        try {
+          await navigator.clipboard.writeText(text);
+          statusText.textContent = "Shopping list copied.";
+        } catch {
+          statusText.textContent = "Copy failed in browser.";
+        }
+      });
+
+      downloadCsvBtn.addEventListener("click", () => {
+        const rows = ["Code,Name,Count", ...currentRows.map(r => `${r.code},"${r.name}",${r.count}`)];
+        const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, "bead-shopping-list.csv", "csv");
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      downloadTxtBtn.addEventListener("click", () => {
+        const text = currentRows.map(r => `${r.code} ${r.name}: ${r.count}`).join("\n");
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, "bead-shopping-list.txt", "txt");
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      toggleProDemoBtn.addEventListener("click", () => {
+        proDemoUnlocked = !proDemoUnlocked;
+        statusText.textContent = proDemoUnlocked
+          ? "Demo Pro mode enabled (preview only)."
+          : "Demo Pro mode turned off.";
+      });
+
+      updateBrushUI();
+      setActiveTool("view");
+      renderDiagnostics(null, parseInt(gridSizeSelect.value, 10));
+    });
+  </script>
+</body>
+</html>
